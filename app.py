@@ -291,7 +291,7 @@ _CSS = """
 footer  { display: none !important; }
 """
 
-with gr.Blocks(title="CIFAR-10 — Pouya Alavi Naeini", css=_CSS) as demo:
+with gr.Blocks(title="CIFAR-10 — Leo Alavi", css=_CSS) as demo:
 
     gr.Markdown(
         "<h1 class='title'>🧠 CIFAR-10 Image Classification</h1>"
@@ -459,14 +459,14 @@ with gr.Blocks(title="CIFAR-10 — Pouya Alavi Naeini", css=_CSS) as demo:
                 "| Model Weights | Hugging Face Hub |\n\n"
                 "---\n\n"
                 "## About the Developer\n\n"
-                "**Pouya Alavi Naeini** is a final-year Information Technology student at "
-                "Macquarie University, Sydney, specialising in Artificial Intelligence and "
-                "Web/App Development. He builds practical software and machine learning projects "
+                "**Leo Alavi** is a Software Engineer in Sydney and an Information Technology "
+                "graduate of Macquarie University, with majors in Artificial Intelligence and "
+                "Web & Mobile Application Development. Leo builds practical software and machine learning projects "
                 "with a focus on clean engineering, reproducibility, and deployment.\n\n"
-                "· [GitHub](https://github.com/mrpouyaalavi)"
-                " · [LinkedIn](https://www.linkedin.com/in/pouya-alavi/)"
-                " · [Portfolio](https://pouyaalavi.dev)"
-                " · [Source Code](https://github.com/mrpouyaalavi/CIFAR-10-Image-Classification)\n"
+                "· [GitHub](https://github.com/leoalavi)"
+                " · [LinkedIn](https://www.linkedin.com/in/leo-alavi/)"
+                " · [Portfolio](https://www.leoalavi.dev)"
+                " · [Source Code](https://github.com/leoalavi/CIFAR-10-Image-Classification)\n"
             )
 
 # ── Entry point ───────────────────────────────────────────────────────────────
