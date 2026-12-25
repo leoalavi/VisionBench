@@ -13,11 +13,11 @@ import numpy as np
 import torch
 import torchvision
 
-from model_utils import CLASS_NAMES, IMAGENET_MEAN, IMAGENET_STD, load_model_by_name
+from model_utils import CLASS_NAMES, load_model_by_name
 
 from . import SCHEMA_VERSION
 from .artifacts import save_weights
-from .backbones import build_transform
+from .backbones import build_transform, historical_transform
 from .data import ROOT, load_cifar10, split_fingerprint, stratified_split
 from .finetune import finetune, predict_dataset
 from .metrics import classification_metrics
@@ -43,10 +43,18 @@ def load_config(path: str | Path) -> dict:
     return cfg
 
 
-def _historical_transform():
-    """The original benchmark preprocessing (see scripts/measure_model.py)."""
-    import torchvision.transforms as T
-    return T.Compose([T.Resize((224, 224)), T.ToTensor(), T.Normalize(IMAGENET_MEAN, IMAGENET_STD)])
+def check_probe_split(key: str, fingerprint: str) -> None:
+    """Refuse to fine-tune from a head that was trained on a different split.
+
+    Such a head may have seen images that are now used for validation.
+    """
+    path = RESULTS_DIR / f"{key}__linear_probe.json"
+    recorded = json.loads(path.read_text())["split"]["fingerprint"] if path.exists() else None
+    if recorded != fingerprint:
+        raise ValueError(
+            f"The {key} linear probe was not trained on this split. Run its linear_probe "
+            "config with the same seed and val_size first."
+        )
 
 
 def run(config_path: str | Path, device: torch.device) -> Path:
@@ -88,6 +96,7 @@ def run(config_path: str | Path, device: torch.device) -> Path:
         details = {"selection": "none: one fixed template, no labels used",
                    "training_time_s": {"total": 0}}
     elif regime == "fine_tuned":
+        check_probe_split(spec.key, split_fingerprint(train_idx, val_idx))
         model, best = finetune(spec, (train_x[train_idx], train_y[train_idx]),
                                (train_x[val_idx], train_y[val_idx]), options, cfg["seed"], device)
         save_weights(spec, regime, best["state"])
@@ -99,7 +108,7 @@ def run(config_path: str | Path, device: torch.device) -> Path:
                    "training_time_s": {"total": round(sum(h["seconds"] for h in best["history"]), 1)}}
     else:
         model = load_model_by_name(spec.legacy_name, device)
-        test_pred = predict_dataset(model, test_x, _historical_transform(), device)
+        test_pred = predict_dataset(model, test_x, historical_transform(), device)
         trainable = sum(p.numel() for p in model.fc.parameters())
         details = {"selection": "original checkpoint; its epoch was chosen on the test set, so "
                                 "the score is slightly optimistic and not directly comparable"}

@@ -23,7 +23,7 @@ from visionbench.registry import (
     list_specs,
     register,
 )
-from visionbench.report import build_summary, load_results
+from visionbench.report import build_summary, efficiency_table, load_results
 from visionbench.runner import RESULTS_DIR, load_config
 
 CONFIGS = sorted((ROOT / "configs" / "visionbench").glob("*.toml"))
@@ -203,3 +203,31 @@ def test_summary_without_results_claims_nothing(tmp_path) -> None:
 def test_result_files_are_plain_json() -> None:
     for path in RESULTS_DIR.glob("*.json"):
         json.loads(path.read_text(), parse_constant=pytest.fail)   # rejects NaN and Infinity
+
+
+def test_finetuning_requires_a_probe_from_the_same_split(tmp_path, monkeypatch) -> None:
+    published = json.loads((RESULTS_DIR / "resnet18__linear_probe.json").read_text())
+    runner.check_probe_split("resnet18", published["split"]["fingerprint"])
+    with pytest.raises(ValueError, match="not trained on this split"):
+        runner.check_probe_split("resnet18", "another-split")
+    monkeypatch.setattr(runner, "RESULTS_DIR", tmp_path)   # no recorded probe
+    with pytest.raises(ValueError, match="not trained on this split"):
+        runner.check_probe_split("resnet18", published["split"]["fingerprint"])
+
+
+def test_measure_defaults_to_available_devices(monkeypatch) -> None:
+    from visionbench import measure
+
+    monkeypatch.setattr(torch.backends.mps, "is_available", lambda: False)
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    assert measure.available_devices() == ["cpu"]
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    assert measure.available_devices() == ["cpu", "cuda"]
+
+
+def test_efficiency_table_accepts_cuda_only_measurements() -> None:
+    table = efficiency_table({("resnet18", "linear_probe", "cuda"):
+                              {"size_mb": 42.7, "latency_ms": {"median": 1.5}}})
+    header, divider, row = table.splitlines()
+    assert "CUDA latency" in header and "1.5 ms" in row and "42.7 MB" in row
+    assert header.count("|") == divider.count("|") == row.count("|")

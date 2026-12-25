@@ -49,22 +49,28 @@ def accuracy_table(rows: list[dict]) -> str:
 
 
 def efficiency_table(measurements: dict) -> str:
-    out = ["| Model | Size | CPU latency | MPS latency | CPU peak memory | MPS memory |",
-           "|:--|--:|--:|--:|--:|--:|"]
+    has_cuda = any(device == "cuda" for _, _, device in measurements)
+    header = ["Model", "Size", "CPU latency", "MPS latency", "CPU peak memory", "MPS memory"]
+    header += ["CUDA latency"] * has_cuda
+    out = ["| " + " | ".join(header) + " |", "|:--|" + "--:|" * (len(header) - 1)]
     for key, regime in dict.fromkeys((k, r) for k, r, _ in measurements):
         cpu = measurements.get((key, regime, "cpu"))
         mps = measurements.get((key, regime, "mps"))
+        cuda = measurements.get((key, regime, "cuda"))
         name = get_spec(key).display_name
         if regime == "zero_shot":
             name += " (with text tower)"
-        out.append("| " + " | ".join([
+        cells = [
             name,
-            f"{(cpu or mps)['size_mb']:.1f} MB",
+            f"{(cpu or mps or cuda)['size_mb']:.1f} MB",
             f"{cpu['latency_ms']['median']:.1f} ms" if cpu else _NA,
             f"{mps['latency_ms']['median']:.1f} ms" if mps else _NA,
             f"{cpu['peak_rss_increase_mb']:.0f} MB" if cpu else _NA,
             f"{mps['mps_driver_memory_mb']:.0f} MB" if mps else _NA,
-        ]) + " |")
+        ]
+        if has_cuda:
+            cells.append(f"{cuda['latency_ms']['median']:.1f} ms" if cuda else _NA)
+        out.append("| " + " | ".join(cells) + " |")
     return "\n".join(out)
 
 

@@ -30,7 +30,8 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("run", help="run experiments from TOML configs")
     p.add_argument("configs", nargs="+")
     p = sub.add_parser("measure", help="latency, size and memory, one process per model")
-    p.add_argument("--devices", nargs="+", default=["cpu", "mps"], choices=("cpu", "mps", "cuda"))
+    p.add_argument("--devices", nargs="+", choices=("cpu", "mps", "cuda"),
+                   help="default: every device available on this machine")
     p.add_argument("--trials", type=int, default=60)
     sub.add_parser("report", help="print tables built from results/visionbench")
     p = sub.add_parser("classify", help="classify an image")
@@ -60,17 +61,18 @@ def main(argv: list[str] | None = None) -> None:
         for config in args.configs:
             run(config, device)
     elif args.command == "measure":
-        from .measure import measure_isolated
+        from .measure import available_devices, measure_isolated
         from .report import EFFICIENCY_FILE
         from .runner import RESULTS_DIR, environment, write_json
+        devices = args.devices or available_devices()
         rows = []
         for spec in list_specs():
             for regime in (r for r in ("linear_probe", "zero_shot") if r in spec.regimes):
-                for device in args.devices:
+                for device in devices:
                     rows.append(measure_isolated(spec.key, regime, device, args.trials))
                     print(json.dumps(rows[-1]), flush=True)
         write_json(RESULTS_DIR / EFFICIENCY_FILE,
-                   {"environment": environment("+".join(args.devices)), "measurements": rows})
+                   {"environment": environment("+".join(devices)), "measurements": rows})
     elif args.command == "report":
         from .report import build_summary
         print(build_summary())

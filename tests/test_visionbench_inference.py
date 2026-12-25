@@ -16,7 +16,12 @@ from PIL import Image
 
 from model_utils import CLASS_NAMES
 from visionbench import inference
-from visionbench.backbones import build_classifier, build_transform, count_params
+from visionbench.backbones import (
+    build_classifier,
+    build_transform,
+    count_params,
+    historical_transform,
+)
 from visionbench.explain import explain, overlay
 from visionbench.finetune import prepare, trainable_state
 from visionbench.inference import LicenseError, VisionService
@@ -197,3 +202,9 @@ def test_similarity_formula_uses_learned_scale_and_bias() -> None:
     object.__setattr__(model, "net", net)
     logits = model.similarity_logits(torch.tensor([[2.0, 0.0]]), torch.eye(2))
     assert logits.tolist() == [[0.0, -1.0]]
+
+
+def test_historical_inference_uses_the_benchmark_preprocessing() -> None:
+    image = Image.fromarray(np.random.default_rng(0).integers(0, 255, (32, 32, 3), dtype=np.uint8))
+    pixels = VisionService("cpu")._pixels(get_spec("resnet18"), image, "historical")
+    assert torch.equal(pixels[0], historical_transform()(image))

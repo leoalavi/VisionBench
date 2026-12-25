@@ -17,11 +17,17 @@ from dataclasses import asdict, dataclass, field
 import torch
 from PIL import Image
 
-from model_utils import CLASS_NAMES, get_transform, load_model_by_name, select_device
+from model_utils import CLASS_NAMES, load_model_by_name, select_device
 
 from . import SCHEMA_VERSION
 from .artifacts import load_weights
-from .backbones import build_classifier, build_transform, center_square, l2_normalize
+from .backbones import (
+    build_classifier,
+    build_transform,
+    center_square,
+    historical_transform,
+    l2_normalize,
+)
 from .registry import (
     DEFAULT_CLASSIFIER,
     DEFAULT_IMAGE_TEXT,
@@ -121,8 +127,7 @@ class VisionService:
         return self._models[key, regime]
 
     def _pixels(self, spec: ModelSpec, image: Image.Image, regime: str) -> torch.Tensor:
-        transform = (get_transform(spec.legacy_name) if regime == "historical"
-                     else build_transform(spec))
+        transform = historical_transform() if regime == "historical" else build_transform(spec)
         return transform(center_square(image).convert("RGB")).unsqueeze(0).to(self.device)
 
     @torch.inference_mode()

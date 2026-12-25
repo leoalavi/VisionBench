@@ -15,6 +15,8 @@ from PIL import Image
 from torch import nn
 from torchvision.transforms import InterpolationMode
 
+from model_utils import IMAGENET_MEAN, IMAGENET_STD
+
 from .registry import ModelSpec, get_spec
 
 NUM_CLASSES = 10
@@ -25,6 +27,11 @@ def center_square(image: Image.Image) -> Image.Image:
     side = min(image.size)
     left, top = (image.width - side) // 2, (image.height - side) // 2
     return image.crop((left, top, left + side, top + side))
+
+
+def historical_transform() -> T.Compose:
+    """The original benchmark preprocessing (see scripts/measure_model.py)."""
+    return T.Compose([T.Resize((224, 224)), T.ToTensor(), T.Normalize(IMAGENET_MEAN, IMAGENET_STD)])
 
 
 def build_transform(spec: ModelSpec) -> T.Compose:

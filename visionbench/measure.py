@@ -23,6 +23,11 @@ from .data import ROOT
 from .registry import get_spec
 
 
+def available_devices() -> list[str]:
+    return ["cpu"] + [name for name, found in (("mps", torch.backends.mps.is_available()),
+                                               ("cuda", torch.cuda.is_available())) if found]
+
+
 def _peak_rss_mb() -> float:
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return peak / (1024**2 if platform.system() == "Darwin" else 1024)
