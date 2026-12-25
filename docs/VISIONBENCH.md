@@ -2,7 +2,8 @@
 
 VisionBench compares modern pretrained vision backbones on CIFAR-10 under one
 protocol. It sits next to the original project and does not change the original
-models, results, scripts or CLI. The name is provisional.
+models, results, scripts or CLI. The repository was previously named
+`CIFAR-10-Image-Classification`.
 
 ## Protocol
 

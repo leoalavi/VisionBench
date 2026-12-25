@@ -64,4 +64,6 @@ commits or pushes to GitHub. Before a deployment:
   the Space's README header.
 - The VisionBench tab downloads weights on first use. SigLIP 2 needs about
   1.4 GB of disk and 1.6 GB of memory on top of the current app.
+- Do not rename the Space or `mrpouyaalavi/cifar10-models` to match the repository.
+  The live address, the custom domain and the app's weight downloads depend on them.
 - Record the commit that the Space is running, so that it can be restored.

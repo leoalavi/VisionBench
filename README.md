@@ -1,6 +1,6 @@
 <div align="center">
 
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=20&duration=2800&pause=700&color=EE4C2C&center=true&vCenter=true&width=920&lines=CIFAR-10+Deep+Learning+Image+Classification;Custom+CNN+vs+MobileNetV2+vs+ResNet-18;PyTorch+%C2%B7+Grad-CAM+%C2%B7+Gradio+%C2%B7+Hugging+Face+Spaces;5+Architectures+in+Notebook+%C2%B7+3+Deployed+Models+%C2%B7+87.48%25+Accuracy)](https://readme-typing-svg.demolab.com)
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=20&duration=2800&pause=700&color=EE4C2C&center=true&vCenter=true&width=920&lines=VisionBench+%C2%B7+CIFAR-10+Image+Classification;Custom+CNN+vs+MobileNetV2+vs+ResNet-18;PyTorch+%C2%B7+Grad-CAM+%C2%B7+Gradio+%C2%B7+Hugging+Face+Spaces;5+Architectures+in+Notebook+%C2%B7+3+Deployed+Models+%C2%B7+87.48%25+Accuracy)](https://readme-typing-svg.demolab.com)
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
@@ -16,7 +16,7 @@
 
 <br/>
 
-# CIFAR-10 Image Classification - From Training to Deployment
+# VisionBench - CIFAR-10 Image Classification, From Training to Deployment
 
 > **An end-to-end deep learning portfolio project that trains, evaluates, and compares multiple architectures on the CIFAR-10 dataset, demonstrating the practical impact of transfer learning over a custom CNN baseline — and packaging the results into a live interactive demo.**
 
@@ -373,8 +373,8 @@ pytest.ini                         Pytest configuration
 
 ```bash
 # Clone and install
-git clone https://github.com/leoalavi/CIFAR-10-Image-Classification.git
-cd CIFAR-10-Image-Classification
+git clone https://github.com/leoalavi/VisionBench.git
+cd VisionBench
 
 python -m venv .venv
 source .venv/bin/activate      # macOS / Linux
@@ -496,6 +496,6 @@ Built with the support of the open-source community. This project benefits from:
 
 <br/>
 
-*CIFAR-10 Image Classification is an independent, open-source portfolio project.*
+*VisionBench is an independent, open-source portfolio project.*
 
 </div>

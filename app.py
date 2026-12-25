@@ -477,7 +477,7 @@ with gr.Blocks(title="CIFAR-10 — Leo Alavi", css=_CSS) as demo:
                 "· [GitHub](https://github.com/leoalavi)"
                 " · [LinkedIn](https://www.linkedin.com/in/leo-alavi/)"
                 " · [Portfolio](https://www.leoalavi.dev)"
-                " · [Source Code](https://github.com/leoalavi/CIFAR-10-Image-Classification)\n"
+                " · [Source Code](https://github.com/leoalavi/VisionBench)\n"
             )
 
 # ── Entry point ───────────────────────────────────────────────────────────────
