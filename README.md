@@ -99,7 +99,7 @@ This isn't just a training script — it's an end-to-end applied ML workflow:
 ║  🧠  Live demo with the original and modern models, on free CPU hardware     ║
 ║  📈  Full training pipeline with cosine annealing and progressive unfreezing ║
 ║  🎲  Advanced augmentation: RandomCrop, CutOut, MixUp, CutMix                ║
-║  🔬  Explanations: Grad-CAM (CLI, notebook) and Modern Backbones tab     ║
+║  🔬  Explanations: Grad-CAM (CLI, notebook) and Modern Backbones tab         ║
 ║  ⚡  INT8 dynamic quantisation experiments (notebook only)                    ║
 ║  📊  Confusion matrices, training curves, and efficiency benchmarks          ║
 ║  🖥️  Gradio demo on HF Spaces · weights served from HF Hub at runtime        ║
@@ -343,7 +343,8 @@ visionbench.ipynb                  Main 14-section notebook
 
 visionbench/                       Modern backbone benchmark, inference service and CLI
 configs/visionbench/               Reproducible experiment configurations
-docs/                              Protocol, model licences and upgrade guide
+docs/                              Protocol, model licences, upgrade and deployment guide
+deploy/                            Space configuration, deploy script and domain redirect
 
 scripts/                           Retraining & measurement scripts
   retrain_custom_cnn.py
