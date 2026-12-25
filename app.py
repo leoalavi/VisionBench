@@ -36,6 +36,8 @@ from model_utils import (
     predict,
     select_device,
 )
+from visionbench.demo import build_tab as build_visionbench_tab
+from visionbench.inference import VisionService
 
 # ── Logging ──────────────────────────────────────────────────────────────────
 
@@ -396,7 +398,11 @@ with gr.Blocks(title="CIFAR-10 — Leo Alavi", css=_CSS) as demo:
             )
             gr.Markdown(_confusion_pairs_md())
 
-        # ── Tab 3: About ──────────────────────────────────────────────────
+        # ── Tab 3: VisionBench ────────────────────────────────────────────
+        with gr.TabItem("🔭 VisionBench"):
+            build_visionbench_tab(VisionService(DEVICE), EXAMPLE_IMAGES)
+
+        # ── Tab 4: About ──────────────────────────────────────────────────
         with gr.TabItem("ℹ️ About"):
 
             gr.Markdown(
