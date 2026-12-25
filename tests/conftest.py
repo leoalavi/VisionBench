@@ -1,5 +1,5 @@
 """
-Shared pytest fixtures for the CIFAR-10 portfolio test suite.
+Shared pytest fixtures for the VisionBench test suite.
 
 Design notes
 ------------

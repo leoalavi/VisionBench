@@ -78,7 +78,7 @@ def test_app_mounts_original_and_new_tabs() -> None:
 
     labels = {b.label for b in app.demo.blocks.values() if isinstance(b, gr.TabItem)}
     assert any("Live Demo" in label for label in labels)
-    assert any("VisionBench" in label for label in labels)
+    assert any("Modern Backbones" in label for label in labels)
     assert app.DEPLOYED_MODELS == ["Custom CNN", "MobileNetV2", "ResNet-18"]
 
 

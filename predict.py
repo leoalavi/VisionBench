@@ -1,6 +1,6 @@
 """
-CIFAR-10 Inference Script
-=========================
+VisionBench Inference Script
+============================
 
 A command-line tool for classifying images using the trained CIFAR-10 models:
   - Custom CNN   — trained from scratch
@@ -20,7 +20,7 @@ Usage Examples:
     python predict.py --image-dir ./photos/ --model all --save results/out.png
     python predict.py --test-samples 10 --model all
 
-Author:  Pouya Alavi Naeini
+Author:  Leo Alavi
 License: MIT
 """
 
@@ -142,7 +142,7 @@ def visualize_predictions(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="CIFAR-10 prediction script — Custom CNN, MobileNetV2, ResNet-18",
+        description="VisionBench prediction script — Custom CNN, MobileNetV2, ResNet-18",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 

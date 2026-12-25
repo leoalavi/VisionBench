@@ -1,5 +1,5 @@
 """
-Shared model definitions, loading utilities, and Grad-CAM for CIFAR-10.
+Shared model definitions, loading utilities, and Grad-CAM for VisionBench.
 
 This is the **single source of truth** for the entire project:
   - Model architecture definitions (CustomCNN, MobileNetV2, ResNet-18, ...)
@@ -222,7 +222,7 @@ def select_device(verbose: bool = True) -> torch.device:
         device = torch.device("cpu")
 
     if verbose and not _device_logged:
-        print(f"[cifar10] Device: {describe_device(device)}", flush=True)
+        print(f"[visionbench] Device: {describe_device(device)}", flush=True)
         _device_logged = True
 
     return device
@@ -299,7 +299,7 @@ def _download_from_hub(filename: str) -> str | None:
         )
         return path
     except Exception as exc:
-        print(f"[cifar10] Hub download failed for {filename}: {exc}", flush=True)
+        print(f"[visionbench] Hub download failed for {filename}: {exc}", flush=True)
         return None
 
 

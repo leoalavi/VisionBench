@@ -1,6 +1,6 @@
 """VisionBench: a small, licence-aware benchmark of modern vision backbones.
 
-The package sits beside the original CIFAR-10 modules (``model_utils``,
+The package sits beside the original modules (``model_utils``,
 ``benchmark_data``, ``predict``, ``gradcam``) and never modifies them.
 Public entry points:
 
