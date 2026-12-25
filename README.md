@@ -4,10 +4,10 @@
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.1+-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.6+-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
 ![Gradio](https://img.shields.io/badge/Gradio-5.29+-F97316?style=for-the-badge&logo=gradio&logoColor=white)
 ![Hugging Face](https://img.shields.io/badge/🤗_Hugging_Face-Spaces-FFD21E?style=for-the-badge)
-![Tests](https://img.shields.io/badge/79_Tests_Passing-Pytest-6E9F18?style=for-the-badge)
+![Tests](https://img.shields.io/badge/153_Tests_Passing-Pytest-6E9F18?style=for-the-badge)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?style=for-the-badge&logo=jupyter&logoColor=white)
 
 </div>
@@ -57,7 +57,7 @@ This isn't just a training script — it's an end-to-end applied ML workflow:
 - **Evaluation beyond top-1 accuracy** — confusion-pair analysis, per-class breakdowns, and confidence calibration on the full 10,000-image test set.
 - **Interpretability** — Grad-CAM visualisations (CLI + notebook) showing *where* each model is looking when it makes a prediction.
 - **Deployment** — a working Gradio app on Hugging Face Spaces that loads weights from the Hub at runtime, with a custom domain in front of it.
-- **Engineering hygiene** — a 79-test Pytest suite, a single source-of-truth benchmark module (`benchmark_data.py`), and CLI tooling for reproducible inference.
+- **Engineering hygiene** — a 153-test Pytest suite, a single source-of-truth benchmark module (`benchmark_data.py`), and CLI tooling for reproducible inference.
 
 <br/>
 
@@ -142,13 +142,55 @@ Both transfer-learning models reach strong accuracy within 1–3 epochs because 
 
 <br/>
 
+## 🔭 VisionBench — Modern Backbone Comparison
+
+VisionBench extends the original project with five pretrained backbones, compared under one leakage-free protocol: 45,000 training and 5,000 validation images, with the 10,000 test images scored only after model selection. The original models and results above are unchanged.
+
+### Accuracy
+
+| Method | Model | Test accuracy | Macro F1 | Trained params | Training time | Weights licence | Commercial use |
+|:--|:--|--:|--:|--:|--:|:--|:--:|
+| Historical checkpoint | ResNet-18 | 87.48% ± 0.65 | 87.45% | 5,130 | not recorded | BSD-3-Clause (torchvision) | Yes |
+| Zero-shot | SigLIP 2 Base/16 | 94.10% ± 0.46 | 94.15% | 0 | none | Apache-2.0 | Yes |
+| Linear probe | DINOv2 ViT-S/14 | 97.47% ± 0.31 | 97.47% | 3,850 | 7.2 min | Apache-2.0 | Yes |
+| Linear probe | SigLIP 2 Base/16 | 96.77% ± 0.35 | 96.77% | 7,690 | 14.3 min | Apache-2.0 | Yes |
+| Linear probe | ConvNeXt V2 Tiny | 96.35% ± 0.37 | 96.35% | 7,690 | 9.7 min | CC-BY-NC-4.0 | **No** |
+| Linear probe | ConvNeXt Tiny | 94.45% ± 0.45 | 94.45% | 7,690 | 6.9 min | MIT | Yes |
+| Linear probe | ResNet-18 | 87.59% ± 0.65 | 87.56% | 5,130 | 2.4 min | BSD-3-Clause (torchvision) | Yes |
+| Fine-tuned | ResNet-18 | 93.08% ± 0.50 | 93.07% | 8,398,858 | 10.3 min | BSD-3-Clause (torchvision) | Yes |
+
+### Efficiency
+
+| Model | Size | CPU latency | MPS latency | CPU peak memory | MPS memory |
+|:--|--:|--:|--:|--:|--:|
+| ResNet-18 | 42.7 MB | 11.2 ms | 4.1 ms | 526 MB | 1113 MB |
+| ConvNeXt Tiny | 106.2 MB | 25.2 ms | 10.3 ms | 609 MB | 1221 MB |
+| ConvNeXt V2 Tiny | 106.3 MB | 32.2 ms | 11.3 ms | 699 MB | 1221 MB |
+| DINOv2 ViT-S/14 | 84.2 MB | 22.0 ms | 8.4 ms | 390 MB | 1195 MB |
+| SigLIP 2 Base/16 | 354.4 MB | 56.4 ms | 21.1 ms | 688 MB | 1535 MB |
+| SigLIP 2 Base/16 (with text tower) | 1431.2 MB | 58.9 ms | 20.9 ms | 1600 MB | 2607 MB |
+
+- **Historical checkpoint** is the original published model. Its best epoch was chosen by test accuracy, so 87.48% is slightly optimistic and not directly comparable. The ResNet-18 linear probe is its leakage-free counterpart.
+- **Linear probe** trains only a small head on a frozen backbone. **Fine-tuned** also updates the last network stage. **Zero-shot** uses no CIFAR-10 labels.
+- ± is the 95% interval from test-set sampling only. Each trained result is a single seed.
+- Training time was measured on an Apple M4 GPU and includes feature extraction. The fine-tuned time excludes the linear probe it starts from.
+- Latency is the median for one image. Memory includes a batch of 16. The historical, linear-probe and fine-tuned ResNet-18 share one efficiency row because they share one architecture.
+
+**Recommended: DINOv2 ViT-S/14 with a linear probe.** It has the highest validation and test accuracy, the lowest CPU memory use, and an Apache-2.0 licence. ConvNeXt V2 is excluded from commercial use because its weights are CC-BY-NC. See the [full reasoning and caveats](docs/VISIONBENCH.md#recommendation) and [model licences](docs/MODEL_LICENSES.md).
+
+<br/>
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:0f172a,30:EE4C2C,60:F7931E,100:0f172a&height=2" width="100%"/>
+
+<br/>
+
 ## 🏗️ Technical Architecture & Training Configuration
 
 ### Runtime Stack
 
 | Layer | Technology |
 |:------|:-----------|
-| **Framework** | PyTorch 2.1+ |
+| **Framework** | PyTorch 2.6+ |
 | **Deployed Models** | torchvision (MobileNetV2, ResNet-18) + Custom CNN |
 | **Notebook-only Models** | EfficientNet-B0, ViT (Small, custom implementation) — explored in notebook, not deployed |
 | **Dataset** | CIFAR-10 — 60K images, 10 classes |
@@ -284,6 +326,10 @@ gradcam.py                         Grad-CAM visualisations (CLI only)
 
 cifar10 image classification.ipynb Main 14-section notebook
 
+visionbench/                       Modern backbone benchmark, inference service and CLI
+configs/visionbench/               Reproducible experiment configurations
+docs/                              VisionBench protocol and model licences
+
 scripts/                           Retraining & measurement scripts
   retrain_custom_cnn.py
   retrain_mobilenetv2.py
@@ -291,9 +337,10 @@ scripts/                           Retraining & measurement scripts
   retrain_resnet18_fast.py         Cached-features linear probe (fast retraining)
   measure_model.py
 
-tests/                             Pytest unit & integration tests (79 tests)
+tests/                             Pytest unit & integration tests (153 tests)
   conftest.py  test_models.py  test_inference.py  test_preprocessing.py
   test_gradcam.py  test_benchmark_data.py  test_checkpoint_remap.py  test_device.py
+  test_visionbench_core.py  test_visionbench_inference.py  test_visionbench_demo.py
 
 results/                           Training results, confusion matrices, metadata
 assets/                            README screenshots and favicon
@@ -302,11 +349,12 @@ artifacts/                         Saved run configuration (run_config.json)
 
 requirements.txt                   HF Spaces / Gradio dependencies
 requirements-dev.txt               Development dependencies (adds pytest on top of requirements.txt)
+constraints-tested.txt             Exact versions used for the published VisionBench results
 runtime.txt                        Python version pin
 pytest.ini                         Pytest configuration
 ```
 
-> `data/` (CIFAR-10 raw files) and `checkpoints/` (local `.pth` files) are git-ignored — the dataset auto-downloads via torchvision on first run, and deployed model weights are hosted on [Hugging Face Hub](https://huggingface.co/mrpouyaalavi/cifar10-models) and downloaded automatically at runtime. No binaries are committed to this repo.
+> `data/` (CIFAR-10 raw files) and `checkpoints/` (local `.pth` files) are git-ignored — the dataset auto-downloads via torchvision on first run, and deployed model weights are hosted on [Hugging Face Hub](https://huggingface.co/mrpouyaalavi/cifar10-models) and downloaded automatically at runtime. The only weights kept in this repo are the small VisionBench linear-probe heads in `visionbench/heads/` (under 100 KB in total).
 
 <br/>
 
@@ -335,6 +383,8 @@ source .venv/bin/activate      # macOS / Linux
 pip install -r requirements.txt
 ```
 
+Already have an environment for this project? Follow [docs/UPGRADING.md](docs/UPGRADING.md) instead of upgrading in place.
+
 ### Run the Notebook
 
 ```bash
@@ -350,6 +400,16 @@ python predict.py --image path/to/image.png --model mobilenet
 python predict.py --image-dir path/to/images/ --model all --save results/predictions.png
 ```
 
+### VisionBench
+
+```bash
+python -m visionbench classify examples/cat.png --model dinov2-small
+python -m visionbench similarity examples/cat.png "a photo of a cat" "a photo of a car"
+python -m visionbench run configs/visionbench/dinov2-small__linear_probe.toml
+```
+
+Pretrained backbones download on first use. All commands are in [docs/VISIONBENCH.md](docs/VISIONBENCH.md).
+
 ### Grad-CAM Visualisations
 
 CLI-only (`gradcam.py` supports `custom_cnn`, `mobilenet`, or `both` — ResNet-18 is not currently wired up in this script). Not available inside the Gradio app UI.
@@ -363,7 +423,7 @@ python gradcam.py --model both --image-index 0 42 100 --save results/gradcam/
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q     # 79 tests
+pytest -q     # 153 tests
 ```
 
 <br/>
@@ -377,6 +437,10 @@ pytest -q     # 79 tests
 | Document | Path |
 |:---------|:-----|
 | Benchmark metrics (single source of truth) | [benchmark_data.py](./benchmark_data.py) |
+| VisionBench protocol, recommendation & integration | [docs/VISIONBENCH.md](./docs/VISIONBENCH.md) |
+| VisionBench results | [results/visionbench/SUMMARY.md](./results/visionbench/SUMMARY.md) |
+| Pretrained model licences | [docs/MODEL_LICENSES.md](./docs/MODEL_LICENSES.md) |
+| Environment upgrade & deployment notes | [docs/UPGRADING.md](./docs/UPGRADING.md) |
 | Training metadata & retrain history | [results/training_metadata.json](./results/training_metadata.json) |
 | ResNet-18 training history | [results/resnet18_training_history.json](./results/resnet18_training_history.json) |
 | Main notebook | [cifar10 image classification.ipynb](./cifar10%20image%20classification.ipynb) |

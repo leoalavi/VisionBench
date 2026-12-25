@@ -1,0 +1,183 @@
+{
+  "schema_version": "1.0",
+  "model": "siglip2-base",
+  "display_name": "SigLIP 2 Base/16",
+  "regime": "zero_shot",
+  "config": {
+    "model": "siglip2-base",
+    "regime": "zero_shot",
+    "seed": 42,
+    "val_size": 5000,
+    "zero_shot": {
+      "template": "This is a photo of {label}."
+    }
+  },
+  "backbone": {
+    "repo": "google/siglip2-base-patch16-224",
+    "revision": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2",
+    "pretraining": "WebLI image-text pairs, sigmoid contrastive",
+    "license": "Apache-2.0",
+    "commercial_use": true
+  },
+  "split": {
+    "train": 45000,
+    "val": 5000,
+    "test": 10000,
+    "fingerprint": "c80680a66e10"
+  },
+  "trainable_params": 0,
+  "test": {
+    "n": 10000,
+    "accuracy": 94.1,
+    "accuracy_ci95": 0.46,
+    "macro_f1": 94.15,
+    "per_class_f1": [
+      95.2,
+      97.86,
+      93.11,
+      86.75,
+      94.26,
+      89.97,
+      93.49,
+      96.47,
+      96.95,
+      97.41
+    ],
+    "confusion_matrix": [
+      [
+        932,
+        4,
+        34,
+        9,
+        0,
+        0,
+        5,
+        2,
+        8,
+        6
+      ],
+      [
+        1,
+        983,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        15
+      ],
+      [
+        3,
+        0,
+        939,
+        18,
+        16,
+        9,
+        10,
+        5,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        7,
+        917,
+        6,
+        55,
+        10,
+        4,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        12,
+        15,
+        920,
+        19,
+        8,
+        25,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        11,
+        70,
+        2,
+        906,
+        5,
+        5,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        6,
+        66,
+        3,
+        11,
+        912,
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        0,
+        5,
+        5,
+        5,
+        14,
+        0,
+        970,
+        0,
+        0
+      ],
+      [
+        21,
+        7,
+        3,
+        8,
+        0,
+        0,
+        1,
+        0,
+        952,
+        8
+      ],
+      [
+        0,
+        14,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        2,
+        979
+      ]
+    ]
+  },
+  "selection": "none: one fixed template, no labels used",
+  "training_time_s": {
+    "total": 0
+  },
+  "environment": {
+    "device": "mps",
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.11.9",
+    "torch": "2.16.0",
+    "torchvision": "0.29.2",
+    "transformers": "5.27.1"
+  },
+  "created_utc": "2026-12-25T10:21:26+00:00"
+}

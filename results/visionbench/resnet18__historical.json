@@ -1,0 +1,174 @@
+{
+  "schema_version": "1.0",
+  "model": "resnet18",
+  "display_name": "ResNet-18",
+  "regime": "historical",
+  "config": {
+    "model": "resnet18",
+    "regime": "historical",
+    "seed": 42,
+    "val_size": 5000
+  },
+  "backbone": {
+    "repo": "torchvision",
+    "revision": null,
+    "pretraining": "ImageNet-1K, supervised",
+    "license": "BSD-3-Clause (torchvision)",
+    "commercial_use": true
+  },
+  "split": {
+    "test": 10000
+  },
+  "trainable_params": 5130,
+  "test": {
+    "n": 10000,
+    "accuracy": 87.48,
+    "accuracy_ci95": 0.65,
+    "macro_f1": 87.45,
+    "per_class_f1": [
+      88.92,
+      93.59,
+      82.93,
+      77.22,
+      83.92,
+      81.98,
+      90.93,
+      89.24,
+      92.19,
+      93.55
+    ],
+    "confusion_matrix": [
+      [
+        895,
+        5,
+        19,
+        7,
+        6,
+        0,
+        2,
+        3,
+        53,
+        10
+      ],
+      [
+        11,
+        934,
+        1,
+        1,
+        0,
+        0,
+        3,
+        1,
+        16,
+        33
+      ],
+      [
+        26,
+        2,
+        814,
+        28,
+        52,
+        20,
+        46,
+        9,
+        3,
+        0
+      ],
+      [
+        7,
+        2,
+        29,
+        766,
+        26,
+        102,
+        39,
+        19,
+        5,
+        5
+      ],
+      [
+        4,
+        1,
+        44,
+        27,
+        843,
+        14,
+        17,
+        47,
+        3,
+        0
+      ],
+      [
+        5,
+        0,
+        20,
+        113,
+        21,
+        810,
+        11,
+        16,
+        3,
+        1
+      ],
+      [
+        4,
+        0,
+        17,
+        22,
+        12,
+        5,
+        937,
+        0,
+        3,
+        0
+      ],
+      [
+        8,
+        2,
+        14,
+        13,
+        47,
+        25,
+        4,
+        883,
+        1,
+        3
+      ],
+      [
+        38,
+        11,
+        4,
+        3,
+        1,
+        0,
+        1,
+        0,
+        938,
+        4
+      ],
+      [
+        15,
+        39,
+        1,
+        4,
+        1,
+        0,
+        1,
+        1,
+        10,
+        928
+      ]
+    ]
+  },
+  "selection": "original checkpoint; its epoch was chosen on the test set, so the score is slightly optimistic and not directly comparable",
+  "environment": {
+    "device": "mps",
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.11.9",
+    "torch": "2.16.0",
+    "torchvision": "0.29.2",
+    "transformers": "5.27.1"
+  },
+  "created_utc": "2026-12-25T09:30:44+00:00"
+}
