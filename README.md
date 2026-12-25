@@ -24,9 +24,9 @@ VisionBench has two parts. The **modern benchmark** compares five pretrained bac
 
 The original study includes augmentation pipelines, cosine annealing scheduling, progressive unfreezing, INT8 quantisation experiments (notebook), Grad-CAM interpretability visualisations (CLI + notebook), CLI inference tools, and a Gradio demo deployed on Hugging Face Spaces, all documented in a structured Jupyter notebook.
 
-**[📓 Explore the Notebook](visionbench.ipynb)** &nbsp;·&nbsp; **[🚀 Live Demo](https://cifar10.leoalavi.dev)** &nbsp;·&nbsp; **[📊 Results](#-modern-backbone-benchmark)**
+**[📓 Explore the Notebook](visionbench.ipynb)** &nbsp;·&nbsp; **[🚀 Live Demo](https://visionbench.leoalavi.dev)** &nbsp;·&nbsp; **[📊 Results](#-modern-backbone-benchmark)**
 
-> The live demo currently runs the original three models. The Modern Backbones tab is available when you run `app.py` locally.
+> The live demo runs the original three models and, in its Modern Backbones tab, DINOv2, SigLIP 2, ConvNeXt and ResNet-18. ConvNeXt V2 is left out because its weights are non-commercial. The demo runs on free hardware, so it can take a minute or more to wake up.
 
 <br/>
 
@@ -96,10 +96,10 @@ This isn't just a training script — it's an end-to-end applied ML workflow:
 ```text
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  🔭  DINOv2, SigLIP 2 and ConvNeXt compared under one protocol               ║
-║  🧠  3 deployed models in live demo · 5 architectures explored in notebook   ║
+║  🧠  Live demo with the original and modern models, on free CPU hardware     ║
 ║  📈  Full training pipeline with cosine annealing and progressive unfreezing ║
 ║  🎲  Advanced augmentation: RandomCrop, CutOut, MixUp, CutMix                ║
-║  🔬  Grad-CAM interpretability via CLI + notebook (not in the live app UI)   ║
+║  🔬  Explanations: Grad-CAM (CLI, notebook) and Modern Backbones tab     ║
 ║  ⚡  INT8 dynamic quantisation experiments (notebook only)                    ║
 ║  📊  Confusion matrices, training curves, and efficiency benchmarks          ║
 ║  🖥️  Gradio demo on HF Spaces · weights served from HF Hub at runtime        ║
@@ -203,13 +203,13 @@ Both transfer-learning models reach strong accuracy within 1–3 epochs because 
 | Layer | Technology |
 |:------|:-----------|
 | **Framework** | PyTorch 2.6+ |
-| **Modern Backbones** | Hugging Face Transformers (DINOv2, SigLIP 2, ConvNeXt, ConvNeXt V2) — local app + CLI |
+| **Modern Backbones** | Hugging Face Transformers (DINOv2, SigLIP 2, ConvNeXt) — live demo + CLI · ConvNeXt V2 — CLI only, non-commercial |
 | **Deployed Models** | torchvision (MobileNetV2, ResNet-18) + Custom CNN |
 | **Notebook-only Models** | EfficientNet-B0, ViT (Small, custom implementation) — explored in notebook, not deployed |
 | **Dataset** | CIFAR-10 — 60K images, 10 classes |
 | **Evaluation** | scikit-learn (classification reports, confusion matrices) |
 | **Visualization** | Matplotlib (deployed) · Seaborn (notebook) |
-| **Interpretability** | Grad-CAM with PyTorch hooks — CLI (`gradcam.py`) + notebook only |
+| **Interpretability** | Grad-CAM with PyTorch hooks (CLI + notebook) · attention rollout and Grad-CAM in the Modern Backbones tab |
 | **Demo App** | Gradio ≥5.29 on Hugging Face Spaces |
 | **Model Weights** | [Hugging Face Hub](https://huggingface.co/mrpouyaalavi/cifar10-models) |
 | **Hardware** | Auto-detected: CUDA / Apple Silicon MPS / CPU |
@@ -224,10 +224,11 @@ Both transfer-learning models reach strong accuracy within 1–3 epochs because 
 | Cosine annealing LR schedule | 📓 Notebook-only |
 | Progressive unfreezing (MobileNetV2) | 🧪 Experiment (notebook, Section 6) |
 | AMP (mixed precision) support | 📓 Notebook-only |
-| Grad-CAM interpretability | 🛠️ CLI + notebook (`gradcam.py`) — not in the Gradio app UI |
+| Grad-CAM for the original models | 🛠️ CLI + notebook (`gradcam.py`) — not in the Gradio app UI |
 | INT8 dynamic quantisation | 🧪 Experiment (notebook, Section 13) |
 | CLI single-image / batch / full test-set inference | ✅ Deployed (`predict.py`) |
-| Modern backbones: classification, embeddings, image-text similarity | 🛠️ Local app + CLI (not yet on the live demo) |
+| Modern backbones: classification, zero-shot labels, explanations | ✅ Deployed (live demo + CLI) |
+| Modern backbones: embeddings, image-text similarity | 🛠️ Python API (`VisionService`) |
 | Hugging Face Hub runtime weight loading | ✅ Deployed (app + CLI) |
 
 ### Training Hyperparameters
@@ -458,7 +459,7 @@ pytest -q     # 177 tests
 | Training metadata & retrain history | [results/training_metadata.json](./results/training_metadata.json) |
 | ResNet-18 training history | [results/resnet18_training_history.json](./results/resnet18_training_history.json) |
 | Main notebook | [visionbench.ipynb](./visionbench.ipynb) |
-| Live demo | [Hugging Face Spaces](https://cifar10.leoalavi.dev) |
+| Live demo | [Hugging Face Spaces](https://visionbench.leoalavi.dev) |
 | Model weights | [Hugging Face Hub](https://huggingface.co/mrpouyaalavi/cifar10-models) |
 
 <br/>
@@ -473,8 +474,8 @@ pytest -q     # 177 tests
 - **Latency and throughput are hardware-dependent.** All CPU timings were measured on Apple Silicon (M-series); numbers will differ on other CPUs/GPUs and should be read as project benchmarks, not universal figures.
 - **Transfer learning relies on ImageNet pretraining.** MobileNetV2 and ResNet-18 inherit whatever biases and coverage gaps exist in ImageNet-1K; the accuracy gains reported here are conditional on that pretraining being available.
 - **The Gradio demo is a portfolio/educational artifact**, not a production computer-vision deployment — there's no batching, rate limiting, monitoring, or adversarial-input handling.
-- **The custom domain (`cifar10.leoalavi.dev`) is a DNS alias for the Hugging Face Space** and depends on the Space container staying awake; if the Space is asleep or down, the custom domain will be unavailable too.
-- **Grad-CAM and INT8 quantisation are not part of the deployed app** — they're available via CLI (`gradcam.py`) or in the notebook only.
+- **The custom domain (`visionbench.leoalavi.dev`) redirects to the Hugging Face Space** and depends on the Space container staying awake; if the Space is asleep or down, the custom domain will be unavailable too.
+- **INT8 quantisation and Grad-CAM for the original models are not part of the deployed app** — they're available via CLI (`gradcam.py`) or in the notebook only. The Modern Backbones tab has its own explanations.
 
 <br/>
 
@@ -503,7 +504,7 @@ Built with the support of the open-source community. This project benefits from:
 > Status     : [●] ONLINE — open to grad & junior opportunities
 ```
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Hugging_Face_Spaces-FFD21E?style=for-the-badge&logo=huggingface&logoColor=ffffff&labelColor=0f172a)](https://cifar10.leoalavi.dev)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Hugging_Face_Spaces-FFD21E?style=for-the-badge&logo=huggingface&logoColor=ffffff&labelColor=0f172a)](https://visionbench.leoalavi.dev)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-EE4C2C?style=for-the-badge&logo=linkedin&logoColor=ffffff&labelColor=0f172a)](https://www.linkedin.com/in/leo-alavi/)
 [![GitHub](https://img.shields.io/badge/GitHub-Follow-F7931E?style=for-the-badge&logo=github&logoColor=ffffff&labelColor=0f172a)](https://github.com/leoalavi)
 [![Email](https://img.shields.io/badge/Email-Contact-f59e0b?style=for-the-badge&logo=gmail&logoColor=09090b&labelColor=0f172a)](mailto:leo@leoalavi.dev)

@@ -300,7 +300,12 @@ _CSS = """
 footer  { display: none !important; }
 """
 
-with gr.Blocks(title="VisionBench — Leo Alavi", css=_CSS) as demo:
+# Gradio 6 takes the stylesheet in launch(), Gradio 5 in Blocks().
+_CSS_IN_LAUNCH = int(gr.__version__.split(".")[0]) >= 6
+_BLOCKS_STYLE = {} if _CSS_IN_LAUNCH else {"css": _CSS}
+_LAUNCH_STYLE = {"css": _CSS} if _CSS_IN_LAUNCH else {}
+
+with gr.Blocks(title="VisionBench — Leo Alavi", **_BLOCKS_STYLE) as demo:
 
     gr.Markdown(
         "<h1 class='title'>🧠 VisionBench</h1>"
@@ -489,4 +494,4 @@ with gr.Blocks(title="VisionBench — Leo Alavi", css=_CSS) as demo:
 # Calling demo.launch() here also allows `python app.py` to work locally.
 
 if __name__ == "__main__":
-    demo.launch(max_file_size="30mb")
+    demo.launch(max_file_size="30mb", **_LAUNCH_STYLE)

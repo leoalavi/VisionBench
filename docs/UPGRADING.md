@@ -48,22 +48,38 @@ This is quicker, but record the current state first:
 `.venv/bin/python -m pip install -r .venv/before-visionbench.txt`. The added
 packages stay installed but are not used.
 
-## Before deploying to the Hugging Face Space
+## Deploying the Hugging Face Space
 
-The Space has its own Git history (the `hf` remote) and is not affected by
-commits or pushes to GitHub. Before a deployment:
+The live demo is the Space `mrpouyaalavi/CIFAR-10-Image-Classification`. It has its own
+Git history and does not change when you push to GitHub. Its settings and pinned
+requirements are in [`deploy/space`](../deploy/space).
 
-- The Space pins Gradio 5.29.0 in its README header. The test suite passes with
-  that version.
-- **The Space has an existing rebuild risk.** A fresh install of its current
-  requirements with Gradio 5.29.0 fails with `No module named 'requests'`. The
-  running container is not affected, but a rebuild could be. Adding `requests`
-  to the Space's `requirements.txt` fixes it. This was found in a local
-  environment, not on the Space itself.
-- Merge `app.py` with care, because the Space's copy differs from this one. Keep
-  the Space's README header.
-- The Modern Backbones tab downloads weights on first use. SigLIP 2 needs about
-  1.4 GB of disk and 1.6 GB of memory on top of the current app.
+1. Commit your changes. The script deploys the committed files only.
+2. Test on a private staging Space first, then deploy to the live one:
+
+   ```bash
+   python deploy/space/deploy.py --space mrpouyaalavi/YOUR-STAGING-SPACE
+   python deploy/space/deploy.py --space mrpouyaalavi/CIFAR-10-Image-Classification
+   ```
+
+3. Wait for the build, then open every tab and run each action once.
+
+**To roll back**, redeploy an earlier branch, tag or commit of the Space. The branch
+`original-models` holds the previous three-model demo with its missing `requests`
+dependency and upload limits fixed. Do not roll back to an older revision than that,
+because it no longer builds.
+
+```bash
+python deploy/space/deploy.py --space mrpouyaalavi/CIFAR-10-Image-Classification --rollback original-models
+```
+
+- With every model loaded, the app used about 2.1 GB of memory in a local CPU test.
+  The free `cpu-basic` hardware has 16 GB.
 - Do not rename the Space or `mrpouyaalavi/cifar10-models` to match the repository.
-  The live address, the custom domain and the app's weight downloads depend on them.
-- Record the commit that the Space is running, so that it can be restored.
+  The live address, both custom domains and the app's weight downloads depend on them.
+
+## Custom domains
+
+`visionbench.leoalavi.dev` redirects to the Space through the small Cloudflare Worker in
+[`deploy/domain`](../deploy/domain). `cifar10.leoalavi.dev` is the original address and
+must keep working for existing links.
