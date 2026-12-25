@@ -21,7 +21,7 @@ from model_utils import CLASS_NAMES, get_transform, load_model_by_name, select_d
 
 from . import SCHEMA_VERSION
 from .artifacts import load_weights
-from .backbones import build_classifier, build_transform, l2_normalize
+from .backbones import build_classifier, build_transform, center_square, l2_normalize
 from .registry import (
     DEFAULT_CLASSIFIER,
     DEFAULT_IMAGE_TEXT,
@@ -123,7 +123,7 @@ class VisionService:
     def _pixels(self, spec: ModelSpec, image: Image.Image, regime: str) -> torch.Tensor:
         transform = (get_transform(spec.legacy_name) if regime == "historical"
                      else build_transform(spec))
-        return transform(image.convert("RGB")).unsqueeze(0).to(self.device)
+        return transform(center_square(image).convert("RGB")).unsqueeze(0).to(self.device)
 
     @torch.inference_mode()
     def classify(self, image: Image.Image, model: str = DEFAULT_CLASSIFIER,

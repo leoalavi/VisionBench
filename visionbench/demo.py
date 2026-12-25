@@ -34,7 +34,7 @@ def compare(service: VisionService, image, selected: list[str]) -> list[list[str
     if image is None or not selected:
         return []
     choices, rows = variants(), []
-    for label in selected:
+    for label in dict.fromkeys(selected):   # a crafted request could repeat a model
         key, regime = choices[label]
         row = [get_spec(key).display_name, REGIME_LABELS[regime]]
         try:

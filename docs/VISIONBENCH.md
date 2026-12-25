@@ -11,7 +11,7 @@ models, results, scripts or CLI. The name is provisional.
 | Split | The 50,000 official training images become 45,000 train and 5,000 validation, stratified, seed 42. The split's hash is stored in every result. |
 | Selection | Regularisation strength and fine-tuning epoch are chosen on **validation** accuracy. |
 | Test | The 10,000 official test images are scored after selection has finished. The probe selection function does not accept test data. |
-| Preprocessing | The shorter side is resized to 224 and centre-cropped. Interpolation and normalisation follow each checkpoint. |
+| Preprocessing | Images are centre-cropped to a square and resized to 224. Interpolation and normalisation follow each checkpoint. |
 | Linear probe | Frozen backbone and L2-regularised logistic regression (L-BFGS), with the same grid for every model. |
 | Zero-shot | SigLIP 2 with one fixed prompt, `This is a photo of {label}.` No labels are used. |
 | Fine-tuned | Only the last network stage and the head are updated, starting from the linear probe. |

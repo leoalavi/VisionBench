@@ -11,6 +11,7 @@ from collections.abc import Callable
 import torch
 import torch.nn.functional as F
 import torchvision.transforms as T
+from PIL import Image
 from torch import nn
 from torchvision.transforms import InterpolationMode
 
@@ -19,16 +20,24 @@ from .registry import ModelSpec, get_spec
 NUM_CLASSES = 10
 
 
+def center_square(image: Image.Image) -> Image.Image:
+    """Crop before resizing: enlarging a very thin image first could exhaust memory."""
+    side = min(image.size)
+    left, top = (image.width - side) // 2, (image.height - side) // 2
+    return image.crop((left, top, left + side, top + side))
+
+
 def build_transform(spec: ModelSpec) -> T.Compose:
     """Evaluation transform: identical geometry for every model.
 
-    The shorter side goes straight to the input size, so square CIFAR images
-    are never cropped. Only interpolation and normalisation follow the
+    The central square is resized to the input size, so CIFAR images, which are
+    already square, are never cropped. Only interpolation and normalisation follow the
     checkpoint's published preprocessing.
     """
     return T.Compose([
-        T.Resize(spec.input_size, InterpolationMode(spec.interpolation), antialias=True),
-        T.CenterCrop(spec.input_size),
+        T.Lambda(center_square),
+        T.Resize((spec.input_size, spec.input_size), InterpolationMode(spec.interpolation),
+                 antialias=True),
         T.ToTensor(),
         T.Normalize(spec.mean, spec.std),
     ])

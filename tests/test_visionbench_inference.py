@@ -110,6 +110,21 @@ def test_explain_works_after_classify(service, dummy_pil_image, key) -> None:
     assert picture.size[0] == picture.size[1]
 
 
+@pytest.mark.parametrize("regime", ["linear_probe", "historical"])
+@pytest.mark.parametrize("size", [(20_000, 1), (1, 20_000)])
+def test_thin_images_are_never_enlarged_before_cropping(monkeypatch, regime, size) -> None:
+    resized, original = [], Image.Image.resize
+
+    def spy(self, target, *args, **kwargs):
+        resized.append(target)
+        return original(self, target, *args, **kwargs)
+
+    monkeypatch.setattr(Image.Image, "resize", spy)
+    pixels = VisionService("cpu")._pixels(get_spec("resnet18"), Image.new("RGB", size), regime)
+    assert pixels.shape == (1, 3, 224, 224)
+    assert resized and max(max(t) for t in resized) <= 256
+
+
 def test_overlay_is_square() -> None:
     assert overlay(Image.new("RGB", (400, 300)), np.zeros((7, 7))).size == (300, 300)
 

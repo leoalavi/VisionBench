@@ -45,6 +45,11 @@ def test_compare_returns_one_row_per_model(dummy_pil_image) -> None:
     assert all(len(r) == len(demo.HEADERS) and r[2] == "cat" for r in rows)
 
 
+def test_repeated_selections_run_once(dummy_pil_image) -> None:
+    name = next(iter(demo.variants()))
+    assert len(demo.compare(FakeService(), dummy_pil_image, [name] * 1000)) == 1
+
+
 def test_one_failing_model_does_not_hide_the_others(dummy_pil_image) -> None:
     names = list(demo.variants())
     rows = demo.compare(FakeService(broken=("siglip2-base",)), dummy_pil_image, names)
