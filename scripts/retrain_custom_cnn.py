@@ -173,7 +173,7 @@ def main() -> None:
         device = select_device()
     else:
         device = torch.device(args.device)
-        print(f"[cifar10] Device: forced → {device}")
+        print(f"[visionbench] Device: forced → {device}")
 
     CKPT_PATH.parent.mkdir(parents=True, exist_ok=True)
     HISTORY_PATH.parent.mkdir(parents=True, exist_ok=True)

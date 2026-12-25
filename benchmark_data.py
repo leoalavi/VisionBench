@@ -1,5 +1,5 @@
 """
-Canonical benchmark metrics for the CIFAR-10 study.
+Canonical benchmark metrics for the original VisionBench study.
 
 This module is the **single source of truth** for every number shown in the
 Gradio demo, the README, the resume, and the training metadata JSON.

@@ -1,16 +1,18 @@
 """
-CIFAR-10 Image Classification — Gradio Demo (Hugging Face Spaces)
-==================================================================
+VisionBench — Gradio Demo (Hugging Face Spaces)
+===============================================
 
-Three architectures compared on CIFAR-10:
+Three original architectures compared on the CIFAR-10 dataset:
   · Custom CNN   — trained from scratch       (48.40 %)
   · MobileNetV2  — frozen ImageNet backbone   (86.91 %)
   · ResNet-18    — frozen ImageNet backbone   (87.48 %)
 
+The Modern Backbones tab adds modern pretrained backbones.
+
 Model weights are downloaded from the HF Hub on first use and cached
 for the lifetime of the Space container.
 
-Author : Pouya Alavi Naeini  (pouya@pouyaalavi.dev)
+Author : Leo Alavi  (leo@leoalavi.dev)
 License: MIT
 """
 
@@ -32,16 +34,23 @@ from benchmark_data import (
 )
 from model_utils import (
     CLASS_NAMES,
+    MAX_IMAGE_PIXELS,
     load_model_by_name,
     predict,
     select_device,
 )
+from visionbench.demo import build_tab as build_visionbench_tab
+from visionbench.inference import VisionService
+
+# Gradio decodes uploads before any handler runs, so the limit has to be set in
+# Pillow. Pillow warns above this value and refuses the image above twice this value.
+Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS // 2
 
 # ── Logging ──────────────────────────────────────────────────────────────────
 
 logging.basicConfig(
     level=logging.INFO,
-    format="[cifar10] %(levelname)s: %(message)s",
+    format="[visionbench] %(levelname)s: %(message)s",
 )
 log = logging.getLogger(__name__)
 
@@ -291,12 +300,12 @@ _CSS = """
 footer  { display: none !important; }
 """
 
-with gr.Blocks(title="CIFAR-10 — Leo Alavi", css=_CSS) as demo:
+with gr.Blocks(title="VisionBench — Leo Alavi", css=_CSS) as demo:
 
     gr.Markdown(
-        "<h1 class='title'>🧠 CIFAR-10 Image Classification</h1>"
-        "<p class='sub'>Custom CNN · MobileNetV2 · ResNet-18 — "
-        "a controlled comparison of from-scratch vs transfer learning</p>"
+        "<h1 class='title'>🧠 VisionBench</h1>"
+        "<p class='sub'>Image classification compared, from a CNN trained from scratch "
+        "to DINOv2 and SigLIP 2</p>"
     )
 
     with gr.Tabs():
@@ -379,8 +388,8 @@ with gr.Blocks(title="CIFAR-10 — Leo Alavi", css=_CSS) as demo:
 
             gr.Markdown(
                 "### Architecture Benchmark\n\n"
-                "All models were evaluated under a consistent training budget on the full "
-                "CIFAR-10 dataset, using Adam, lr=0.001, 15 epochs, and batch size 128, "
+                "All models were evaluated under a broadly comparable setup on the full "
+                "CIFAR-10 dataset, using Adam, lr=0.001, 15 epochs (30 for the ResNet-18 linear probe), and batch size 128, "
                 "with architecture-specific adaptations where required.\n\n"
                 "> **Deployed in this demo:** Custom CNN, MobileNetV2, ResNet-18.  \n"
                 "> EfficientNet-B0 and ViT-Small are included in the table for study comparison only."
@@ -396,23 +405,28 @@ with gr.Blocks(title="CIFAR-10 — Leo Alavi", css=_CSS) as demo:
             )
             gr.Markdown(_confusion_pairs_md())
 
-        # ── Tab 3: About ──────────────────────────────────────────────────
+        # ── Tab 3: VisionBench ────────────────────────────────────────────
+        with gr.TabItem("🔭 Modern Backbones"):
+            build_visionbench_tab(VisionService(DEVICE), EXAMPLE_IMAGES)
+
+        # ── Tab 4: About ──────────────────────────────────────────────────
         with gr.TabItem("ℹ️ About"):
 
             gr.Markdown(
-                "## CIFAR-10 Image Classification\n\n"
+                "## VisionBench\n\n"
                 "> *How much does a pretrained backbone actually help compared to training from scratch "
-                "— when every model shares the same dataset, optimiser, and epoch budget?*\n\n"
+                "under a comparable training setup?*\n\n"
                 "This project answers that question through a controlled, end-to-end deep learning "
-                "experiment. Five architectures are trained and evaluated on the CIFAR-10 benchmark. "
-                "Three are deployed here as a live demo. The goal is not simply to report accuracy — "
+                "experiment. Five architectures are trained and evaluated on the CIFAR-10 dataset, and "
+                "three of them run in the Live Demo tab. The Modern Backbones tab adds modern pretrained "
+                "backbones such as DINOv2 and SigLIP 2. The goal is not simply to report accuracy — "
                 "it is to surface the real trade-offs between model complexity, training strategy, "
                 "parameter efficiency, latency, and generalisation.\n\n"
                 "---\n\n"
                 "## Why I Built It\n\n"
                 "Transfer learning is often presented as an obvious win, but the *degree* of that "
                 "advantage is rarely quantified under fair conditions. I wanted to run a structured "
-                "experiment — identical training budget, same dataset, same optimiser family — and "
+                "experiment, controlled where practical with training differences documented, and "
                 "let the numbers speak. The result is a reproducible comparison that is useful both "
                 "as a portfolio piece and as a practical reference for model selection decisions.\n\n"
                 "---\n\n"
@@ -448,14 +462,15 @@ with gr.Blocks(title="CIFAR-10 — Leo Alavi", css=_CSS) as demo:
                 "## Tech Stack\n\n"
                 "| Layer | Technology |\n"
                 "|-------|------------|\n"
-                "| Framework | PyTorch 2.0+ |\n"
-                "| Pretrained Backbones | torchvision (MobileNetV2, ResNet-18, EfficientNet-B0) |\n"
+                "| Framework | PyTorch 2.6+ |\n"
+                "| Pretrained Backbones | torchvision (MobileNetV2, ResNet-18, EfficientNet-B0), "
+                "Transformers (DINOv2, SigLIP 2, ConvNeXt) |\n"
                 "| Dataset | CIFAR-10 via torchvision |\n"
                 "| Evaluation | scikit-learn |\n"
                 "| Visualisation | Matplotlib, Seaborn |\n"
                 "| Interpretability | Grad-CAM (PyTorch hooks) |\n"
                 "| Notebook | Jupyter — 14-section structured pipeline |\n"
-                "| Demo App | Gradio 5.29 on Hugging Face Spaces |\n"
+                "| Demo App | Gradio on Hugging Face Spaces |\n"
                 "| Model Weights | Hugging Face Hub |\n\n"
                 "---\n\n"
                 "## About the Developer\n\n"
@@ -466,7 +481,7 @@ with gr.Blocks(title="CIFAR-10 — Leo Alavi", css=_CSS) as demo:
                 "· [GitHub](https://github.com/leoalavi)"
                 " · [LinkedIn](https://www.linkedin.com/in/leo-alavi/)"
                 " · [Portfolio](https://www.leoalavi.dev)"
-                " · [Source Code](https://github.com/leoalavi/CIFAR-10-Image-Classification)\n"
+                " · [Source Code](https://github.com/leoalavi/VisionBench)\n"
             )
 
 # ── Entry point ───────────────────────────────────────────────────────────────
@@ -474,4 +489,4 @@ with gr.Blocks(title="CIFAR-10 — Leo Alavi", css=_CSS) as demo:
 # Calling demo.launch() here also allows `python app.py` to work locally.
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(max_file_size="30mb")

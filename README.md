@@ -1,13 +1,13 @@
 <div align="center">
 
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=20&duration=2800&pause=700&color=EE4C2C&center=true&vCenter=true&width=920&lines=CIFAR-10+Deep+Learning+Image+Classification;Custom+CNN+vs+MobileNetV2+vs+ResNet-18;PyTorch+%C2%B7+Grad-CAM+%C2%B7+Gradio+%C2%B7+Hugging+Face+Spaces;5+Architectures+in+Notebook+%C2%B7+3+Deployed+Models+%C2%B7+87.48%25+Accuracy)](https://readme-typing-svg.demolab.com)
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=20&duration=2800&pause=700&color=EE4C2C&center=true&vCenter=true&width=920&lines=VisionBench;DINOv2+%C2%B7+SigLIP+2+%C2%B7+ConvNeXt+%C2%B7+ResNet-18;Accuracy+%C2%B7+Latency+%C2%B7+Memory+%C2%B7+Licensing;PyTorch+%C2%B7+Transformers+%C2%B7+Gradio+%C2%B7+Grad-CAM)](https://readme-typing-svg.demolab.com)
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.1+-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.6+-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
 ![Gradio](https://img.shields.io/badge/Gradio-5.29+-F97316?style=for-the-badge&logo=gradio&logoColor=white)
 ![Hugging Face](https://img.shields.io/badge/🤗_Hugging_Face-Spaces-FFD21E?style=for-the-badge)
-![Tests](https://img.shields.io/badge/79_Tests_Passing-Pytest-6E9F18?style=for-the-badge)
+![Tests](https://img.shields.io/badge/177_Tests_Passing-Pytest-6E9F18?style=for-the-badge)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?style=for-the-badge&logo=jupyter&logoColor=white)
 
 </div>
@@ -16,13 +16,17 @@
 
 <br/>
 
-# CIFAR-10 Image Classification - From Training to Deployment
+# VisionBench
 
-> **An end-to-end deep learning portfolio project that trains, evaluates, and compares multiple architectures on the CIFAR-10 dataset, demonstrating the practical impact of transfer learning over a custom CNN baseline — and packaging the results into a live interactive demo.**
+> **An end-to-end computer vision benchmark by Leo Alavi. It compares image classifiers, from a CNN trained from scratch to DINOv2 and SigLIP 2, on accuracy, speed, memory and licensing.**
 
-This project goes beyond model training. It includes augmentation pipelines, cosine annealing scheduling, progressive unfreezing, INT8 quantisation experiments (notebook), Grad-CAM interpretability visualisations (CLI + notebook), CLI inference tools, and a Gradio demo deployed on Hugging Face Spaces — all documented in a structured Jupyter notebook.
+VisionBench has two parts. The **modern benchmark** compares five pretrained backbones under one leakage-free protocol, with a shared inference service and CLI. DINOv2 ViT-S/14 leads with **97.47%** test accuracy. The **original study** measures what transfer learning adds over a custom CNN, and its ResNet-18 baseline of **87.48%** is preserved. Both use the public CIFAR-10 dataset: 60,000 labelled images in ten classes.
 
-**[📓 Explore the Notebook](cifar10%20image%20classification.ipynb)** &nbsp;·&nbsp; **[🚀 Live Demo](https://cifar10.leoalavi.dev)** &nbsp;·&nbsp; **[📊 Key Results](#-key-results--performance-benchmarks)**
+The original study includes augmentation pipelines, cosine annealing scheduling, progressive unfreezing, INT8 quantisation experiments (notebook), Grad-CAM interpretability visualisations (CLI + notebook), CLI inference tools, and a Gradio demo deployed on Hugging Face Spaces, all documented in a structured Jupyter notebook.
+
+**[📓 Explore the Notebook](visionbench.ipynb)** &nbsp;·&nbsp; **[🚀 Live Demo](https://cifar10.leoalavi.dev)** &nbsp;·&nbsp; **[📊 Results](#-modern-backbone-benchmark)**
+
+> The live demo currently runs the original three models. The Modern Backbones tab is available when you run `app.py` locally.
 
 <br/>
 
@@ -52,12 +56,13 @@ The results are relevant to:
 
 This isn't just a training script — it's an end-to-end applied ML workflow:
 
+- **Modern model selection** — five pretrained backbones compared on accuracy, macro F1, latency, memory and licence, with zero-shot, linear-probe and fine-tuned results kept separate.
 - **Controlled experimentation** — five architectures compared on one dataset and a shared evaluation setup, keeping the comparison controlled where practical while documenting architecture-specific training differences explicitly.
 - **Transfer learning impact, quantified** — a from-scratch CNN vs. two frozen-backbone ImageNet models, with the accuracy/parameter trade-off measured, not asserted.
 - **Evaluation beyond top-1 accuracy** — confusion-pair analysis, per-class breakdowns, and confidence calibration on the full 10,000-image test set.
 - **Interpretability** — Grad-CAM visualisations (CLI + notebook) showing *where* each model is looking when it makes a prediction.
 - **Deployment** — a working Gradio app on Hugging Face Spaces that loads weights from the Hub at runtime, with a custom domain in front of it.
-- **Engineering hygiene** — a 79-test Pytest suite, a single source-of-truth benchmark module (`benchmark_data.py`), and CLI tooling for reproducible inference.
+- **Engineering hygiene** — a 177-test Pytest suite, a single source-of-truth benchmark module (`benchmark_data.py`), and CLI tooling for reproducible inference.
 
 <br/>
 
@@ -73,6 +78,10 @@ This isn't just a training script — it's an end-to-end applied ML workflow:
 |:---:|:---:|
 | <img width="500" alt="Live Demo — upload interface with model selector" src="assets/screenshot_live_demo.png"/> | <img width="500" alt="Model Comparison — benchmark table and key findings" src="assets/screenshot_model_comparison.png"/> |
 
+| Modern Backbones |
+|:---:|
+| <img width="800" alt="Modern Backbones — model selection and measured results" src="assets/screenshot_modern_backbones.png"/> |
+
 </div>
 
 
@@ -86,6 +95,7 @@ This isn't just a training script — it's an end-to-end applied ML workflow:
 
 ```text
 ╔══════════════════════════════════════════════════════════════════════════════╗
+║  🔭  DINOv2, SigLIP 2 and ConvNeXt compared under one protocol               ║
 ║  🧠  3 deployed models in live demo · 5 architectures explored in notebook   ║
 ║  📈  Full training pipeline with cosine annealing and progressive unfreezing ║
 ║  🎲  Advanced augmentation: RandomCrop, CutOut, MixUp, CutMix                ║
@@ -103,7 +113,51 @@ This isn't just a training script — it's an end-to-end applied ML workflow:
 
 <br/>
 
+## 🔭 Modern Backbone Benchmark
+
+Five pretrained backbones, compared on CIFAR-10 under one leakage-free protocol: 45,000 training and 5,000 validation images, with the 10,000 test images scored only after model selection. The original models and results are preserved [below](#-key-results--performance-benchmarks).
+
+### Accuracy
+
+| Method | Model | Test accuracy | Macro F1 | Trained params | Training time | Weights licence | Commercial use |
+|:--|:--|--:|--:|--:|--:|:--|:--:|
+| Historical checkpoint | ResNet-18 | 87.48% ± 0.65 | 87.45% | 5,130 | not recorded | BSD-3-Clause (torchvision) | Yes |
+| Zero-shot | SigLIP 2 Base/16 | 94.10% ± 0.46 | 94.15% | 0 | none | Apache-2.0 | Yes |
+| Linear probe | DINOv2 ViT-S/14 | 97.47% ± 0.31 | 97.47% | 3,850 | 7.2 min | Apache-2.0 | Yes |
+| Linear probe | SigLIP 2 Base/16 | 96.77% ± 0.35 | 96.77% | 7,690 | 14.3 min | Apache-2.0 | Yes |
+| Linear probe | ConvNeXt V2 Tiny | 96.35% ± 0.37 | 96.35% | 7,690 | 9.7 min | CC-BY-NC-4.0 | **No** |
+| Linear probe | ConvNeXt Tiny | 94.45% ± 0.45 | 94.45% | 7,690 | 6.9 min | MIT | Yes |
+| Linear probe | ResNet-18 | 87.59% ± 0.65 | 87.56% | 5,130 | 2.4 min | BSD-3-Clause (torchvision) | Yes |
+| Fine-tuned | ResNet-18 | 93.08% ± 0.50 | 93.07% | 8,398,858 | 10.3 min | BSD-3-Clause (torchvision) | Yes |
+
+### Efficiency
+
+| Model | Size | CPU latency | MPS latency | CPU peak memory | MPS memory |
+|:--|--:|--:|--:|--:|--:|
+| ResNet-18 | 42.7 MB | 11.2 ms | 4.1 ms | 526 MB | 1113 MB |
+| ConvNeXt Tiny | 106.2 MB | 25.2 ms | 10.3 ms | 609 MB | 1221 MB |
+| ConvNeXt V2 Tiny | 106.3 MB | 32.2 ms | 11.3 ms | 699 MB | 1221 MB |
+| DINOv2 ViT-S/14 | 84.2 MB | 22.0 ms | 8.4 ms | 390 MB | 1195 MB |
+| SigLIP 2 Base/16 | 354.4 MB | 56.4 ms | 21.1 ms | 688 MB | 1535 MB |
+| SigLIP 2 Base/16 (with text tower) | 1431.2 MB | 58.9 ms | 20.9 ms | 1600 MB | 2607 MB |
+
+- **Historical checkpoint** is the original published model. Its best epoch was chosen by test accuracy, so 87.48% is slightly optimistic and not directly comparable. The ResNet-18 linear probe is its leakage-free counterpart.
+- **Linear probe** trains only a small head on a frozen backbone. **Fine-tuned** also updates the last network stage. **Zero-shot** uses no CIFAR-10 labels.
+- ± is the 95% interval from test-set sampling only. Each trained result is a single seed.
+- Training time was measured on an Apple M4 GPU and includes feature extraction. The fine-tuned time excludes the linear probe it starts from.
+- Latency is the median for one image. Memory includes a batch of 16. The historical, linear-probe and fine-tuned ResNet-18 share one efficiency row because they share one architecture.
+
+**Recommended: DINOv2 ViT-S/14 with a linear probe.** It has the highest validation and test accuracy, the lowest CPU memory use, and an Apache-2.0 licence. ConvNeXt V2 is excluded from commercial use because its weights are CC-BY-NC. See the [full reasoning and caveats](docs/VISIONBENCH.md#recommendation) and [model licences](docs/MODEL_LICENSES.md).
+
+<br/>
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:0f172a,30:EE4C2C,60:F7931E,100:0f172a&height=2" width="100%"/>
+
+<br/>
+
 ## 📊 Key Results & Performance Benchmarks
+
+These are the results of the original study.
 
 <div align="center">
 
@@ -148,7 +202,8 @@ Both transfer-learning models reach strong accuracy within 1–3 epochs because 
 
 | Layer | Technology |
 |:------|:-----------|
-| **Framework** | PyTorch 2.1+ |
+| **Framework** | PyTorch 2.6+ |
+| **Modern Backbones** | Hugging Face Transformers (DINOv2, SigLIP 2, ConvNeXt, ConvNeXt V2) — local app + CLI |
 | **Deployed Models** | torchvision (MobileNetV2, ResNet-18) + Custom CNN |
 | **Notebook-only Models** | EfficientNet-B0, ViT (Small, custom implementation) — explored in notebook, not deployed |
 | **Dataset** | CIFAR-10 — 60K images, 10 classes |
@@ -156,7 +211,7 @@ Both transfer-learning models reach strong accuracy within 1–3 epochs because 
 | **Visualization** | Matplotlib (deployed) · Seaborn (notebook) |
 | **Interpretability** | Grad-CAM with PyTorch hooks — CLI (`gradcam.py`) + notebook only |
 | **Demo App** | Gradio ≥5.29 on Hugging Face Spaces |
-| **Model Weights** | Hugging Face Hub (`mrpouyaalavi/cifar10-models`) |
+| **Model Weights** | [Hugging Face Hub](https://huggingface.co/mrpouyaalavi/cifar10-models) |
 | **Hardware** | Auto-detected: CUDA / Apple Silicon MPS / CPU |
 
 ### Feature Status
@@ -172,6 +227,7 @@ Both transfer-learning models reach strong accuracy within 1–3 epochs because 
 | Grad-CAM interpretability | 🛠️ CLI + notebook (`gradcam.py`) — not in the Gradio app UI |
 | INT8 dynamic quantisation | 🧪 Experiment (notebook, Section 13) |
 | CLI single-image / batch / full test-set inference | ✅ Deployed (`predict.py`) |
+| Modern backbones: classification, embeddings, image-text similarity | 🛠️ Local app + CLI (not yet on the live demo) |
 | Hugging Face Hub runtime weight loading | ✅ Deployed (app + CLI) |
 
 ### Training Hyperparameters
@@ -265,7 +321,7 @@ Released under the **MIT License** — see [`LICENSE`](LICENSE) for details.
 
 | Name | Role |
 |:-----|:-----|
-| Leo Alavi | Lead — ML pipeline, deployment, Gradio app |
+| Leo Alavi | Author — ML pipeline, benchmark, deployment, Gradio app |
 
 <br/>
 
@@ -282,7 +338,11 @@ benchmark_data.py                  Canonical benchmark metrics (single source of
 predict.py                         CLI inference tools
 gradcam.py                         Grad-CAM visualisations (CLI only)
 
-cifar10 image classification.ipynb Main 14-section notebook
+visionbench.ipynb                  Main 14-section notebook
+
+visionbench/                       Modern backbone benchmark, inference service and CLI
+configs/visionbench/               Reproducible experiment configurations
+docs/                              Protocol, model licences and upgrade guide
 
 scripts/                           Retraining & measurement scripts
   retrain_custom_cnn.py
@@ -291,9 +351,10 @@ scripts/                           Retraining & measurement scripts
   retrain_resnet18_fast.py         Cached-features linear probe (fast retraining)
   measure_model.py
 
-tests/                             Pytest unit & integration tests (79 tests)
+tests/                             Pytest unit & integration tests (177 tests)
   conftest.py  test_models.py  test_inference.py  test_preprocessing.py
   test_gradcam.py  test_benchmark_data.py  test_checkpoint_remap.py  test_device.py
+  test_visionbench_core.py  test_visionbench_inference.py  test_visionbench_demo.py
 
 results/                           Training results, confusion matrices, metadata
 assets/                            README screenshots and favicon
@@ -302,11 +363,12 @@ artifacts/                         Saved run configuration (run_config.json)
 
 requirements.txt                   HF Spaces / Gradio dependencies
 requirements-dev.txt               Development dependencies (adds pytest on top of requirements.txt)
+constraints-tested.txt             Exact versions used for the published VisionBench results
 runtime.txt                        Python version pin
 pytest.ini                         Pytest configuration
 ```
 
-> `data/` (CIFAR-10 raw files) and `checkpoints/` (local `.pth` files) are git-ignored — the dataset auto-downloads via torchvision on first run, and deployed model weights are hosted on [Hugging Face Hub](https://huggingface.co/mrpouyaalavi/cifar10-models) and downloaded automatically at runtime. No binaries are committed to this repo.
+> `data/` (CIFAR-10 raw files) and `checkpoints/` (local `.pth` files) are git-ignored — the dataset auto-downloads via torchvision on first run, and deployed model weights are hosted on [Hugging Face Hub](https://huggingface.co/mrpouyaalavi/cifar10-models) and downloaded automatically at runtime. The only weights kept in this repo are the small VisionBench linear-probe heads in `visionbench/heads/` (under 100 KB in total).
 
 <br/>
 
@@ -325,8 +387,8 @@ pytest.ini                         Pytest configuration
 
 ```bash
 # Clone and install
-git clone https://github.com/leoalavi/CIFAR-10-Image-Classification.git
-cd CIFAR-10-Image-Classification
+git clone https://github.com/leoalavi/VisionBench.git
+cd VisionBench
 
 python -m venv .venv
 source .venv/bin/activate      # macOS / Linux
@@ -335,10 +397,12 @@ source .venv/bin/activate      # macOS / Linux
 pip install -r requirements.txt
 ```
 
+Already have an environment for this project? Follow [docs/UPGRADING.md](docs/UPGRADING.md) instead of upgrading in place.
+
 ### Run the Notebook
 
 ```bash
-jupyter notebook "cifar10 image classification.ipynb"
+jupyter notebook visionbench.ipynb
 # CIFAR-10 dataset downloads automatically on first run via torchvision
 ```
 
@@ -349,6 +413,16 @@ python predict.py --test-samples 10 --model all
 python predict.py --image path/to/image.png --model mobilenet
 python predict.py --image-dir path/to/images/ --model all --save results/predictions.png
 ```
+
+### Modern Backbones
+
+```bash
+python -m visionbench classify examples/cat.png --model dinov2-small
+python -m visionbench similarity examples/cat.png "a photo of a cat" "a photo of a car"
+python -m visionbench run configs/visionbench/dinov2-small__linear_probe.toml
+```
+
+Pretrained backbones download on first use. All commands are in [docs/VISIONBENCH.md](docs/VISIONBENCH.md).
 
 ### Grad-CAM Visualisations
 
@@ -363,7 +437,7 @@ python gradcam.py --model both --image-index 0 42 100 --save results/gradcam/
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q     # 79 tests
+pytest -q     # 177 tests
 ```
 
 <br/>
@@ -377,11 +451,15 @@ pytest -q     # 79 tests
 | Document | Path |
 |:---------|:-----|
 | Benchmark metrics (single source of truth) | [benchmark_data.py](./benchmark_data.py) |
+| VisionBench protocol, recommendation & integration | [docs/VISIONBENCH.md](./docs/VISIONBENCH.md) |
+| VisionBench results | [results/visionbench/SUMMARY.md](./results/visionbench/SUMMARY.md) |
+| Pretrained model licences | [docs/MODEL_LICENSES.md](./docs/MODEL_LICENSES.md) |
+| Environment upgrade & deployment notes | [docs/UPGRADING.md](./docs/UPGRADING.md) |
 | Training metadata & retrain history | [results/training_metadata.json](./results/training_metadata.json) |
 | ResNet-18 training history | [results/resnet18_training_history.json](./results/resnet18_training_history.json) |
-| Main notebook | [cifar10 image classification.ipynb](./cifar10%20image%20classification.ipynb) |
-| Live demo | [Hugging Face Spaces](https://mrpouyaalavi-cifar-10-image-classification.hf.space) |
-| Model weights | [HF Hub — mrpouyaalavi/cifar10-models](https://huggingface.co/mrpouyaalavi/cifar10-models) |
+| Main notebook | [visionbench.ipynb](./visionbench.ipynb) |
+| Live demo | [Hugging Face Spaces](https://cifar10.leoalavi.dev) |
+| Model weights | [Hugging Face Hub](https://huggingface.co/mrpouyaalavi/cifar10-models) |
 
 <br/>
 
@@ -409,7 +487,7 @@ pytest -q     # 79 tests
 Built with the support of the open-source community. This project benefits from:
 
 - [PyTorch](https://pytorch.org/) — Deep learning framework and pretrained model weights.
-- [Hugging Face](https://huggingface.co/) — Model hosting and Spaces deployment infrastructure.
+- [Hugging Face](https://huggingface.co/) — Transformers library, model hosting and Spaces deployment infrastructure.
 - [Gradio](https://www.gradio.app/) — Interactive demo framework.
 
 <br/>
@@ -425,13 +503,13 @@ Built with the support of the open-source community. This project benefits from:
 > Status     : [●] ONLINE — open to grad & junior opportunities
 ```
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Hugging_Face_Spaces-FFD21E?style=for-the-badge&logo=huggingface&logoColor=ffffff&labelColor=0f172a)](https://mrpouyaalavi-cifar-10-image-classification.hf.space)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Hugging_Face_Spaces-FFD21E?style=for-the-badge&logo=huggingface&logoColor=ffffff&labelColor=0f172a)](https://cifar10.leoalavi.dev)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-EE4C2C?style=for-the-badge&logo=linkedin&logoColor=ffffff&labelColor=0f172a)](https://www.linkedin.com/in/leo-alavi/)
 [![GitHub](https://img.shields.io/badge/GitHub-Follow-F7931E?style=for-the-badge&logo=github&logoColor=ffffff&labelColor=0f172a)](https://github.com/leoalavi)
 [![Email](https://img.shields.io/badge/Email-Contact-f59e0b?style=for-the-badge&logo=gmail&logoColor=09090b&labelColor=0f172a)](mailto:leo@leoalavi.dev)
 
 <br/>
 
-*CIFAR-10 Image Classification is an independent, open-source portfolio project.*
+*VisionBench is an independent, open-source portfolio project by Leo Alavi.*
 
 </div>

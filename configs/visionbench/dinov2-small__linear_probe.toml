@@ -1,0 +1,7 @@
+model = "dinov2-small"
+regime = "linear_probe"
+seed = 42
+val_size = 5000
+
+[linear_probe]
+l2_grid = [1e-4, 1e-3, 1e-2, 1e-1]   # chosen on validation accuracy

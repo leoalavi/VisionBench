@@ -1,0 +1,7 @@
+model = "siglip2-base"
+regime = "zero_shot"
+seed = 42
+val_size = 5000
+
+[zero_shot]
+template = "This is a photo of {label}."   # fixed in advance, never tuned

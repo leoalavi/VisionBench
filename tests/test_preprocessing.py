@@ -28,6 +28,10 @@ from model_utils import (
     CIFAR_STD,
     IMAGENET_MEAN,
     IMAGENET_STD,
+    MAX_ASPECT_RATIO,
+    MAX_IMAGE_PIXELS,
+    _limit_aspect_ratio,
+    _pad_to_square,
     get_transform,
 )
 
@@ -169,3 +173,35 @@ def test_transform_uses_correct_normalization(
             f"Channel {c}: expected mean {expected_mean[c]} but recovered "
             f"{recovered_mean}"
         )
+
+
+# ── Resource limits on extreme uploads ───────────────────────────────────────
+
+THIN = [(100_000, 1), (1, 100_000)]
+
+
+@pytest.mark.parametrize("size", THIN)
+@pytest.mark.parametrize("name, side", [("Custom CNN", 32), ("MobileNetV2", 224), ("ResNet-18", 224)])
+def test_very_thin_images_are_handled(name, side, size) -> None:
+    """These used to need billions of pixels, enough to exhaust memory."""
+    out = get_transform(name)(Image.new("RGB", size, (200, 100, 50)))
+    assert out.shape == (3, side, side)
+    assert torch.isfinite(out).all()
+
+
+@pytest.mark.parametrize("size", THIN)
+def test_intermediate_images_stay_bounded(size) -> None:
+    img = Image.new("RGB", size)
+    trimmed = _limit_aspect_ratio(img)
+    assert max(trimmed.size) <= MAX_ASPECT_RATIO * min(trimmed.size)
+    padded = _pad_to_square(img)
+    assert padded.width == padded.height
+    assert padded.width * padded.height <= MAX_IMAGE_PIXELS
+
+
+@pytest.mark.parametrize("size", [(32, 32), (4032, 3024), (3024, 4032), (1080, 2400), (4000, 1000)])
+def test_ordinary_photos_are_not_altered_by_the_limits(size) -> None:
+    img = Image.new("RGB", size)
+    assert _limit_aspect_ratio(img) is img
+    # Letterboxing only adds padding: the longer side keeps its original size.
+    assert _pad_to_square(img).size == (max(size), max(size))
