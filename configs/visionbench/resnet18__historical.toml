@@ -1,0 +1,4 @@
+model = "resnet18"
+regime = "historical"   # re-scores the original checkpoint; trains nothing
+seed = 42
+val_size = 5000

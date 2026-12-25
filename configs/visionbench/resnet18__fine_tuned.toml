@@ -1,0 +1,11 @@
+model = "resnet18"
+regime = "fine_tuned"   # unfreezes layer4 only
+seed = 42
+val_size = 5000
+
+[fine_tuned]
+epochs = 3
+batch_size = 128
+lr = 1e-4
+head_lr = 1e-3
+weight_decay = 1e-2
