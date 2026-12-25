@@ -9,6 +9,7 @@ from PIL import Image
 from visionbench import demo
 from visionbench.inference import ClassificationResult, Score
 from visionbench.registry import DEFAULT_CLASSIFIER, get_spec
+from visionbench.report import build_summary
 
 
 class FakeService:
@@ -29,8 +30,9 @@ class FakeService:
                                     [Score(label, 1 / len(labels)) for label in labels])
 
 
-def test_demo_offers_only_commercially_usable_models() -> None:
+def test_demo_offers_only_modern_commercially_usable_models() -> None:
     offered = demo.variants().values()
+    assert {key for key, _ in offered} == {"dinov2-small", "siglip2-base", "convnext-tiny"}
     assert ("siglip2-base", "zero_shot") in offered
     assert all(get_spec(key).license.commercial_use for key, _ in offered)
 
@@ -73,17 +75,19 @@ def test_zero_shot_deduplicates_and_needs_two_labels(dummy_pil_image) -> None:
         demo.zero_shot(FakeService(), dummy_pil_image, "cat")
 
 
-def test_app_mounts_original_and_new_tabs() -> None:
+def test_app_has_one_live_demo_tab_and_modern_results() -> None:
     import app
 
-    labels = {b.label for b in app.demo.blocks.values() if isinstance(b, gr.TabItem)}
-    assert any("Live Demo" in label for label in labels)
-    assert any("Modern Backbones" in label for label in labels)
-    assert app.DEPLOYED_MODELS == ["Custom CNN", "MobileNetV2", "ResNet-18"]
+    labels = [b.label for b in app.demo.blocks.values() if isinstance(b, gr.TabItem)]
+    assert [label.split(" ", 1)[1] for label in labels] == ["Live Demo", "Results", "About"]
+    assert len(app.EXAMPLE_IMAGES) == 6
+    shown = build_summary(modern_only=True)
+    assert "97.47%" in shown and "ResNet-18" not in shown
+    assert "87.48%" in build_summary()   # the original result stays in the full report
 
 
 def test_app_refuses_oversized_images_before_decoding(tmp_path) -> None:
-    import app  # noqa: F401  (sets the Pillow limit for both demo tabs)
+    import app  # noqa: F401  (sets the Pillow limit for the demo)
 
     path = tmp_path / "huge.png"
     Image.new("1", (9_000, 9_000)).save(path)   # 81 MP in a file of a few KB

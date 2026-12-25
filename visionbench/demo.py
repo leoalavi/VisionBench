@@ -1,4 +1,4 @@
-"""Gradio tab comparing the VisionBench models. Mounted by app.py."""
+"""Gradio tabs for the live comparison and the measured results. Mounted by app.py."""
 
 from __future__ import annotations
 
@@ -18,10 +18,10 @@ HEADERS = ["Model", "Method", "Prediction", "Score", "Runner-up", "Time"]
 
 
 def variants() -> dict[str, tuple[str, str]]:
-    """Display label -> (model, regime), for commercially usable, shipped weights only."""
+    """Display label -> (model, regime): modern, commercially usable, shipped weights only."""
     out = {}
     # The recommended classifier comes first, so it is also the default to explain.
-    for spec in sorted(list_specs(commercial_only=True), key=lambda s: s.key != DEFAULT_CLASSIFIER):
+    for spec in sorted(list_specs(commercial_only=True, modern_only=True), key=lambda s: s.key != DEFAULT_CLASSIFIER):
         for regime in ("linear_probe", "zero_shot"):
             shipped = regime == "zero_shot" or weights_path(spec, regime).exists()
             if regime in spec.regimes and shipped:
@@ -75,12 +75,12 @@ def explain(service: VisionService, image, label: str):
     return picture, f"Regions that most influenced the score for **{name}**."
 
 
-def build_tab(service: VisionService, examples: list[str]) -> None:
+def build_demo_tab(service: VisionService, examples: list[str]) -> None:
     names = list(variants())
     explainable = [n for n, (_, regime) in variants().items() if regime == "linear_probe"]
 
     gr.Markdown(
-        "### Compare modern vision backbones\n"
+        "### Classify one image with every model\n"
         "**Linear probe** models have a frozen backbone and a small head trained on CIFAR-10. "
         "**Zero-shot** uses SigLIP 2 with no CIFAR-10 training at all. The first run "
         "downloads the pretrained weights, so it takes longer.\n\n"
@@ -93,10 +93,11 @@ def build_tab(service: VisionService, examples: list[str]) -> None:
                 gr.Examples(examples=[[p] for p in examples], inputs=image)
         with gr.Column(scale=2):
             chosen = gr.CheckboxGroup(names, value=names, label="Models")
-            compare_btn = gr.Button("Compare models", variant="primary")
+            compare_btn = gr.Button("Classify", variant="primary")
             table = gr.Dataframe(headers=HEADERS, interactive=False, wrap=True,
                                  column_widths=["20%", "17%", "20%", "12%", "19%", "12%"])
-    compare_btn.click(lambda i, s: compare(service, i, s), [image, chosen], table)
+    compare_btn.click(lambda i, s: compare(service, i, s), [image, chosen], table,
+                      api_name="classify")
 
     with gr.Row():
         with gr.Column():
@@ -108,14 +109,26 @@ def build_tab(service: VisionService, examples: list[str]) -> None:
             scores = gr.Label(num_top_classes=10, label="SigLIP 2 scores")
         if explainable:
             with gr.Column():
-                gr.Markdown("### Explain a prediction\nGrad-CAM for CNNs, attention rollout for "
+                gr.Markdown("### Explain a prediction\nGrad-CAM for ConvNeXt, attention rollout for "
                             "DINOv2 and token Grad-CAM for SigLIP 2.")
                 model = gr.Dropdown(explainable, value=explainable[0], label="Model")
                 explain_btn = gr.Button("Explain")
                 heatmap = gr.Image(label="Heatmap", height=280)
                 caption = gr.Markdown()
                 explain_btn.click(lambda i, m: explain(service, i, m), [image, model],
-                                  [heatmap, caption])
-    zero_btn.click(lambda i, t: zero_shot(service, i, t), [image, labels], scores)
+                                  [heatmap, caption], api_name="explain")
+    zero_btn.click(lambda i, t: zero_shot(service, i, t), [image, labels], scores,
+                   api_name="zero_shot")
 
-    gr.Markdown("## Measured results\n\n" + build_summary())
+
+def build_results_tab() -> None:
+    gr.Markdown(
+        "## Measured results\n\n"
+        "**Recommended: DINOv2 ViT-S/14 with a linear probe.** It has the highest validation and "
+        "test accuracy, the lowest CPU memory use and an Apache-2.0 licence. SigLIP 2 is the "
+        "choice when labels change, because it needs no training.\n\n"
+        + build_summary(modern_only=True) + "\n\n"
+        "± is the 95% interval from test-set sampling only, and each trained result is a single "
+        "run. Latency is the median for one image on an Apple M4. ConvNeXt V2 is measured but not "
+        "served in this demo, because its weights are non-commercial."
+    )

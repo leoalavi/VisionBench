@@ -1,4 +1,4 @@
-# VisionBench benchmark
+# VisionBench – Computer Vision Model Benchmark
 
 This benchmark compares modern pretrained vision backbones on the CIFAR-10 dataset under one
 protocol. It sits next to the original project and does not change the original
@@ -159,14 +159,14 @@ SigLIP 2 is not an OCR system and should not be used to read documents.
 
 ## Limits on uploaded images
 
-Both demo tabs accept images from anyone, so the work per image is bounded.
+The demo accepts images from anyone, so the work per image is bounded.
 
 | Limit | Value | Applies to |
 |:--|:--|:--|
-| Upload size | 30 MB | Both tabs |
-| Decoded pixels | 64 million, refused before decoding | Both tabs |
-| Aspect ratio | Ends trimmed beyond 4:1 before resizing | Original MobileNetV2 and ResNet-18 |
-| Letterbox side | 8,000 px | Original Custom CNN |
+| Upload size | 30 MB | Live demo |
+| Decoded pixels | 64 million, refused before decoding | Live demo |
+| Aspect ratio | Ends trimmed beyond 4:1 before resizing | Original MobileNetV2 and ResNet-18 (CLI) |
+| Letterbox side | 8,000 px | Original Custom CNN (CLI) |
 | Crop | Central square, before resizing | VisionBench models |
 | Heatmap side | 1,024 px | VisionBench explanations |
 

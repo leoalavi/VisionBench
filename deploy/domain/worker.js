@@ -1,5 +1,5 @@
 // Sends visionbench.leoalavi.dev to the live demo. The path and query are kept.
-const DEMO = "https://mrpouyaalavi-cifar-10-image-classification.hf.space";
+const DEMO = "https://mrpouyaalavi-visionbench.hf.space";
 
 export default {
   fetch(request) {

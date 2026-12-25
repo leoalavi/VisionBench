@@ -1,6 +1,5 @@
 """Deploy the demo to a Hugging Face Space, or roll it back.
 
-    python deploy/space/deploy.py --space USER/STAGING     # test here first
     python deploy/space/deploy.py --space USER/LIVE
     python deploy/space/deploy.py --space USER/LIVE --rollback REVISION
 

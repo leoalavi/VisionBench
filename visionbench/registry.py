@@ -84,11 +84,14 @@ def get_spec(key: str) -> ModelSpec:
         raise KeyError(f"Unknown model {key!r}. Registered: {sorted(_SPECS)}") from None
 
 
-def list_specs(*, regime: str | None = None, commercial_only: bool = False) -> list[ModelSpec]:
+def list_specs(*, regime: str | None = None, commercial_only: bool = False,
+               modern_only: bool = False) -> list[ModelSpec]:
+    """``modern_only`` leaves out backbones carried over from the original study."""
     return [
         s for s in _SPECS.values()
         if (regime is None or regime in s.regimes)
         and (not commercial_only or s.license.commercial_use)
+        and (not modern_only or s.legacy_name is None)
     ]
 
 

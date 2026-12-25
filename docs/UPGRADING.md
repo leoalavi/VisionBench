@@ -50,36 +50,49 @@ packages stay installed but are not used.
 
 ## Deploying the Hugging Face Space
 
-The live demo is the Space `mrpouyaalavi/CIFAR-10-Image-Classification`. It has its own
+The live demo is the Space `mrpouyaalavi/VisionBench`. It has its own
 Git history and does not change when you push to GitHub. Its settings and pinned
 requirements are in [`deploy/space`](../deploy/space).
 
 1. Commit your changes. The script deploys the committed files only.
-2. Test on a private staging Space first, then deploy to the live one:
+2. Test in a local container with the Space's Python version and pinned requirements,
+   then open <http://localhost:7860>. A staging Space is not an option on a free account:
+   new Gradio Spaces need a paid plan.
 
    ```bash
-   python deploy/space/deploy.py --space mrpouyaalavi/YOUR-STAGING-SPACE
-   python deploy/space/deploy.py --space mrpouyaalavi/CIFAR-10-Image-Classification
+   docker run --rm -p 7860:7860 -v "$PWD":/app:ro -w /app \
+     -e GRADIO_SERVER_NAME=0.0.0.0 -e PYTHONDONTWRITEBYTECODE=1 python:3.11-slim \
+     sh -c 'pip install -r deploy/space/requirements.txt "gradio[oauth,mcp]==6.34.0" spaces && python app.py'
    ```
 
-3. Wait for the build, then open every tab and run each action once.
+3. Deploy to the live Space:
 
-**To roll back**, redeploy an earlier branch, tag or commit of the Space. The branch
+   ```bash
+   python deploy/space/deploy.py --space mrpouyaalavi/VisionBench
+   ```
+
+4. Wait for the build, then open every tab and run each action once.
+
+**To roll back**, redeploy an earlier branch, tag or commit of the Space. Commit
+`e376a6b` is the last version with both the original and modern models. The branch
 `original-models` holds the previous three-model demo with its missing `requests`
 dependency and upload limits fixed. Do not roll back to an older revision than that,
 because it no longer builds.
 
 ```bash
-python deploy/space/deploy.py --space mrpouyaalavi/CIFAR-10-Image-Classification --rollback original-models
+python deploy/space/deploy.py --space mrpouyaalavi/VisionBench --rollback original-models
 ```
 
 - With every model loaded, the app used about 2.1 GB of memory in a local CPU test.
   The free `cpu-basic` hardware has 16 GB.
-- Do not rename the Space or `mrpouyaalavi/cifar10-models` to match the repository.
-  The live address, both custom domains and the app's weight downloads depend on them.
+- Do not delete or recreate the Space: its free hosting predates the paid-plan rule.
+- Renaming the Space changes its `hf.space` address, and the old address stops working.
+  Both custom domains then need their redirect target updated.
+- Do not rename `mrpouyaalavi/cifar10-models`. `predict.py` and `gradcam.py` download their weights from there.
 
 ## Custom domains
 
 `visionbench.leoalavi.dev` redirects to the Space through the small Cloudflare Worker in
 [`deploy/domain`](../deploy/domain). `cifar10.leoalavi.dev` is the original address and
-must keep working for existing links.
+must keep working for existing links. Its redirect is a rule in the Cloudflare dashboard,
+not part of this repository.

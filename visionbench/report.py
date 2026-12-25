@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .registry import REGIME_LABELS, REGIMES, get_spec
+from .registry import REGIME_LABELS, REGIMES, get_spec, list_specs
 from .runner import RESULTS_DIR
 
 EFFICIENCY_FILE = "efficiency.json"
@@ -74,12 +74,13 @@ def efficiency_table(measurements: dict) -> str:
     return "\n".join(out)
 
 
-def build_summary(results_dir: Path = RESULTS_DIR) -> str:
-    rows = load_results(results_dir)
+def build_summary(results_dir: Path = RESULTS_DIR, *, modern_only: bool = False) -> str:
+    keys = {s.key for s in list_specs(modern_only=modern_only)}
+    rows = [r for r in load_results(results_dir) if r["model"] in keys]
     if not rows:
         return "No VisionBench results have been measured yet."
     text = "### Accuracy\n\n" + accuracy_table(rows)
-    efficiency = load_efficiency(results_dir)
+    efficiency = {k: m for k, m in load_efficiency(results_dir).items() if k[0] in keys}
     if efficiency:
         text += "\n\n### Efficiency\n\n" + efficiency_table(efficiency)
     return text

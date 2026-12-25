@@ -16,17 +16,17 @@
 
 <br/>
 
-# VisionBench
+# VisionBench – Computer Vision Model Benchmark
 
-> **An end-to-end computer vision benchmark by Leo Alavi. It compares image classifiers, from a CNN trained from scratch to DINOv2 and SigLIP 2, on accuracy, speed, memory and licensing.**
+> **A computer vision model benchmark by Leo Alavi. It compares DINOv2, SigLIP 2 and ConvNeXt with a ResNet-18 baseline on accuracy, speed, memory and licensing.**
 
-VisionBench has two parts. The **modern benchmark** compares five pretrained backbones under one leakage-free protocol, with a shared inference service and CLI. DINOv2 ViT-S/14 leads with **97.47%** test accuracy. The **original study** measures what transfer learning adds over a custom CNN, and its ResNet-18 baseline of **87.48%** is preserved. Both use the public CIFAR-10 dataset: 60,000 labelled images in ten classes.
+VisionBench compares five pretrained backbones under one leakage-free protocol and serves them through a shared inference service, a CLI and a live demo. DINOv2 ViT-S/14 leads with **97.47%** test accuracy on CIFAR-10, a public dataset of 60,000 labelled images in ten classes.
 
-The original study includes augmentation pipelines, cosine annealing scheduling, progressive unfreezing, INT8 quantisation experiments (notebook), Grad-CAM interpretability visualisations (CLI + notebook), CLI inference tools, and a Gradio demo deployed on Hugging Face Spaces, all documented in a structured Jupyter notebook.
+The project began in April 2026 as a study of transfer learning against a custom CNN. That [original study](#-key-results--performance-benchmarks), with its ResNet-18 result of **87.48%**, is preserved for provenance in the notebook, CLI tools and results.
 
 **[📓 Explore the Notebook](visionbench.ipynb)** &nbsp;·&nbsp; **[🚀 Live Demo](https://visionbench.leoalavi.dev)** &nbsp;·&nbsp; **[📊 Results](#-modern-backbone-benchmark)**
 
-> The live demo runs the original three models and, in its Modern Backbones tab, DINOv2, SigLIP 2, ConvNeXt and ResNet-18. ConvNeXt V2 is left out because its weights are non-commercial. The demo runs on free hardware, so it can take a minute or more to wake up.
+> The live demo compares DINOv2, SigLIP 2 and ConvNeXt on one image, explains predictions and scores your own labels zero-shot. ConvNeXt V2 is left out because its weights are non-commercial. The demo runs on free hardware, so it can take a minute or more to wake up.
 
 <br/>
 
@@ -36,9 +36,9 @@ The original study includes augmentation pipelines, cosine annealing scheduling,
 
 ## 🎯 Research Question
 
-> _How much does a pretrained backbone actually help compared to training from scratch under a comparable training setup?_
+> _Which pretrained vision model should a product use, once accuracy, latency, memory and licence all count?_
 
-A common assumption in deep learning is that transfer learning always wins — but by how much, and under what conditions? This project answers that question with a comparison that is controlled where practical: the same dataset and a broadly comparable evaluation setup across all models, with architecture- and training-specific differences (such as the 30-epoch ResNet-18 linear probe) documented explicitly.
+The modern benchmark answers this with one protocol for every model. The original study asked an earlier question: how much does a pretrained backbone help compared to training from scratch? A common assumption in deep learning is that transfer learning always wins — but by how much, and under what conditions? The study measures it with a comparison that is controlled where practical: the same dataset and a broadly comparable evaluation setup across all models, with architecture- and training-specific differences (such as the 30-epoch ResNet-18 linear probe) documented explicitly.
 
 The results are relevant to:
 
@@ -61,7 +61,7 @@ This isn't just a training script — it's an end-to-end applied ML workflow:
 - **Transfer learning impact, quantified** — a from-scratch CNN vs. two frozen-backbone ImageNet models, with the accuracy/parameter trade-off measured, not asserted.
 - **Evaluation beyond top-1 accuracy** — confusion-pair analysis, per-class breakdowns, and confidence calibration on the full 10,000-image test set.
 - **Interpretability** — Grad-CAM visualisations (CLI + notebook) showing *where* each model is looking when it makes a prediction.
-- **Deployment** — a working Gradio app on Hugging Face Spaces that loads weights from the Hub at runtime, with a custom domain in front of it.
+- **Deployment** — a working Gradio app on Hugging Face Spaces that compares the modern models on free CPU hardware, with a custom domain in front of it.
 - **Engineering hygiene** — a 177-test Pytest suite, a single source-of-truth benchmark module (`benchmark_data.py`), and CLI tooling for reproducible inference.
 
 <br/>
@@ -74,13 +74,13 @@ This isn't just a training script — it's an end-to-end applied ML workflow:
 
 <div align="center">
 
-| Live Demo | Model Comparison |
+| Live Demo | Measured Results |
 |:---:|:---:|
-| <img width="500" alt="Live Demo — upload interface with model selector" src="assets/screenshot_live_demo.png"/> | <img width="500" alt="Model Comparison — benchmark table and key findings" src="assets/screenshot_model_comparison.png"/> |
+| <img width="500" alt="Live Demo — one image classified by DINOv2, SigLIP 2 and ConvNeXt" src="assets/screenshot_live_demo.png"/> | <img width="500" alt="Results — accuracy and efficiency tables" src="assets/screenshot_model_comparison.png"/> |
 
-| Modern Backbones |
+| Explanations and Zero-Shot Labels |
 |:---:|
-| <img width="800" alt="Modern Backbones — model selection and measured results" src="assets/screenshot_modern_backbones.png"/> |
+| <img width="800" alt="Attention heatmap and zero-shot scores for custom labels" src="assets/screenshot_modern_backbones.png"/> |
 
 </div>
 
@@ -96,10 +96,10 @@ This isn't just a training script — it's an end-to-end applied ML workflow:
 ```text
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  🔭  DINOv2, SigLIP 2 and ConvNeXt compared under one protocol               ║
-║  🧠  Live demo with the original and modern models, on free CPU hardware     ║
+║  🧠  Live demo of the modern models, on free CPU hardware                    ║
 ║  📈  Full training pipeline with cosine annealing and progressive unfreezing ║
 ║  🎲  Advanced augmentation: RandomCrop, CutOut, MixUp, CutMix                ║
-║  🔬  Explanations: Grad-CAM (CLI, notebook) and Modern Backbones tab         ║
+║  🔬  Explanations: Grad-CAM, attention rollout and token Grad-CAM            ║
 ║  ⚡  INT8 dynamic quantisation experiments (notebook only)                    ║
 ║  📊  Confusion matrices, training curves, and efficiency benchmarks          ║
 ║  🖥️  Gradio demo on HF Spaces · weights served from HF Hub at runtime        ║
@@ -204,32 +204,32 @@ Both transfer-learning models reach strong accuracy within 1–3 epochs because 
 |:------|:-----------|
 | **Framework** | PyTorch 2.6+ |
 | **Modern Backbones** | Hugging Face Transformers (DINOv2, SigLIP 2, ConvNeXt) — live demo + CLI · ConvNeXt V2 — CLI only, non-commercial |
-| **Deployed Models** | torchvision (MobileNetV2, ResNet-18) + Custom CNN |
+| **Original Models** | torchvision (MobileNetV2, ResNet-18) + Custom CNN — CLI + notebook |
 | **Notebook-only Models** | EfficientNet-B0, ViT (Small, custom implementation) — explored in notebook, not deployed |
 | **Dataset** | CIFAR-10 — 60K images, 10 classes |
 | **Evaluation** | scikit-learn (classification reports, confusion matrices) |
 | **Visualization** | Matplotlib (deployed) · Seaborn (notebook) |
-| **Interpretability** | Grad-CAM with PyTorch hooks (CLI + notebook) · attention rollout and Grad-CAM in the Modern Backbones tab |
+| **Interpretability** | Attention rollout, token Grad-CAM and Grad-CAM (live demo) · Grad-CAM with PyTorch hooks for the original models (CLI + notebook) |
 | **Demo App** | Gradio ≥5.29 on Hugging Face Spaces |
-| **Model Weights** | [Hugging Face Hub](https://huggingface.co/mrpouyaalavi/cifar10-models) |
+| **Original Model Weights** | [Hugging Face Hub](https://huggingface.co/mrpouyaalavi/cifar10-models) |
 | **Hardware** | Auto-detected: CUDA / Apple Silicon MPS / CPU |
 
 ### Feature Status
 
 | Feature | Status |
 |:--------|:-------|
-| Custom CNN, MobileNetV2, ResNet-18 training & inference | ✅ Deployed (live demo + CLI) |
+| Custom CNN, MobileNetV2, ResNet-18 training & inference | 🛠️ CLI + notebook |
 | EfficientNet-B0, ViT-Small | 📓 Notebook-only (not deployed) |
 | RandomCrop, HFlip, CutOut, MixUp, CutMix augmentation | 📓 Notebook-only training pipeline |
 | Cosine annealing LR schedule | 📓 Notebook-only |
 | Progressive unfreezing (MobileNetV2) | 🧪 Experiment (notebook, Section 6) |
 | AMP (mixed precision) support | 📓 Notebook-only |
-| Grad-CAM for the original models | 🛠️ CLI + notebook (`gradcam.py`) — not in the Gradio app UI |
-| INT8 dynamic quantisation | 🧪 Experiment (notebook, Section 13) |
-| CLI single-image / batch / full test-set inference | ✅ Deployed (`predict.py`) |
+| Grad-CAM for the original models | 🛠️ CLI + notebook (`gradcam.py`) |
+| INT8 dynamic quantisation | 🧪 Experiment (notebook, Section 12) |
+| CLI single-image / batch / full test-set inference | 🛠️ CLI (`predict.py`) |
 | Modern backbones: classification, zero-shot labels, explanations | ✅ Deployed (live demo + CLI) |
 | Modern backbones: embeddings, image-text similarity | 🛠️ Python API (`VisionService`) |
-| Hugging Face Hub runtime weight loading | ✅ Deployed (app + CLI) |
+| Hugging Face Hub runtime weight loading | ✅ Live demo + CLI |
 
 ### Training Hyperparameters
 
@@ -370,7 +370,7 @@ runtime.txt                        Python version pin
 pytest.ini                         Pytest configuration
 ```
 
-> `data/` (CIFAR-10 raw files) and `checkpoints/` (local `.pth` files) are git-ignored — the dataset auto-downloads via torchvision on first run, and deployed model weights are hosted on [Hugging Face Hub](https://huggingface.co/mrpouyaalavi/cifar10-models) and downloaded automatically at runtime. The only weights kept in this repo are the small VisionBench linear-probe heads in `visionbench/heads/` (under 100 KB in total).
+> `data/` (CIFAR-10 raw files) and `checkpoints/` (local `.pth` files) are git-ignored — the dataset auto-downloads via torchvision on first run, and the original models' weights are hosted on [Hugging Face Hub](https://huggingface.co/mrpouyaalavi/cifar10-models) and downloaded automatically at runtime. The only weights kept in this repo are the small VisionBench linear-probe heads in `visionbench/heads/` (under 100 KB in total).
 
 <br/>
 
@@ -476,7 +476,7 @@ pytest -q     # 177 tests
 - **Transfer learning relies on ImageNet pretraining.** MobileNetV2 and ResNet-18 inherit whatever biases and coverage gaps exist in ImageNet-1K; the accuracy gains reported here are conditional on that pretraining being available.
 - **The Gradio demo is a portfolio/educational artifact**, not a production computer-vision deployment — there's no batching, rate limiting, monitoring, or adversarial-input handling.
 - **The custom domain (`visionbench.leoalavi.dev`) redirects to the Hugging Face Space** and depends on the Space container staying awake; if the Space is asleep or down, the custom domain will be unavailable too.
-- **INT8 quantisation and Grad-CAM for the original models are not part of the deployed app** — they're available via CLI (`gradcam.py`) or in the notebook only. The Modern Backbones tab has its own explanations.
+- **The original models are not part of the deployed app.** Use `predict.py`, `gradcam.py` or the notebook, which also holds the INT8 experiments.
 
 <br/>
 
