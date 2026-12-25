@@ -17,6 +17,8 @@ from PIL import Image
 
 from .registry import get_spec
 
+MAX_OVERLAY_SIDE = 1024   # blending works in floating point, so full-size photos cost gigabytes
+
 
 def _normalize(cam: torch.Tensor) -> np.ndarray:
     cam = cam.detach().float().cpu()
@@ -84,7 +86,7 @@ def overlay(image: Image.Image, heatmap: np.ndarray, alpha: float = 0.45) -> Ima
     side = min(image.size)
     left, top = (image.width - side) // 2, (image.height - side) // 2
     base = image.convert("RGB").crop((left, top, left + side, top + side))
-    size = max(side, 224)
+    size = min(max(side, 224), MAX_OVERLAY_SIDE)
     base = np.asarray(base.resize((size, size), Image.Resampling.BICUBIC), dtype=np.float32)
     heat = Image.fromarray((heatmap * 255).astype(np.uint8)).resize(
         (size, size), Image.Resampling.BILINEAR)

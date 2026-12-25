@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gradio as gr
 import pytest
+from PIL import Image
 
 from visionbench import demo
 from visionbench.inference import ClassificationResult, Score
@@ -79,3 +80,15 @@ def test_app_mounts_original_and_new_tabs() -> None:
     assert any("Live Demo" in label for label in labels)
     assert any("VisionBench" in label for label in labels)
     assert app.DEPLOYED_MODELS == ["Custom CNN", "MobileNetV2", "ResNet-18"]
+
+
+def test_app_refuses_oversized_images_before_decoding(tmp_path) -> None:
+    import app  # noqa: F401  (sets the Pillow limit for both demo tabs)
+
+    path = tmp_path / "huge.png"
+    Image.new("1", (9_000, 9_000)).save(path)   # 81 MP in a file of a few KB
+    with pytest.raises(Image.DecompressionBombError):
+        Image.open(path)
+    Image.new("1", (8_064, 5_000)).save(path)
+    with pytest.warns(Image.DecompressionBombWarning):   # accepted
+        Image.open(path)

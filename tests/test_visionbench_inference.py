@@ -125,6 +125,10 @@ def test_thin_images_are_never_enlarged_before_cropping(monkeypatch, regime, siz
     assert resized and max(max(t) for t in resized) <= 256
 
 
+def test_overlay_size_is_bounded() -> None:
+    assert overlay(Image.new("RGB", (3000, 2500)), np.zeros((7, 7))).size == (1024, 1024)
+
+
 def test_overlay_is_square() -> None:
     assert overlay(Image.new("RGB", (400, 300)), np.zeros((7, 7))).size == (300, 300)
 

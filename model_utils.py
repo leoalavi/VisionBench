@@ -408,6 +408,27 @@ def load_model_by_name(name: str, device: torch.device) -> nn.Module:
 #  Preprocessing
 # ============================================================================
 
+# Limits on untrusted uploads. Ordinary photos are below all of them.
+MAX_IMAGE_PIXELS = 64_000_000     # largest image the demo will decode (a 48 MP photo fits)
+MAX_ASPECT_RATIO = 4              # beyond this, only the central part is resized
+MAX_LETTERBOX_SIDE = 8_000        # a square of this side holds MAX_IMAGE_PIXELS
+
+
+def _limit_aspect_ratio(img: Image.Image) -> Image.Image:
+    """Trim the ends of very long images before their shorter edge is resized to 256.
+
+    CenterCrop(224) discards the ends anyway. Without this, a 100000×1 image
+    would be enlarged to billions of pixels first. No-op up to 4:1.
+    """
+    w, h = img.size
+    limit = min(w, h) * MAX_ASPECT_RATIO
+    if max(w, h) <= limit:
+        return img
+    new_w, new_h = min(w, limit), min(h, limit)
+    left, top = (w - new_w) // 2, (h - new_h) // 2
+    return img.crop((left, top, left + new_w, top + new_h))
+
+
 def _pad_to_square(img: Image.Image, fill: int = 114) -> Image.Image:
     """Letterbox an image to a square by padding the shorter edge.
 
@@ -424,6 +445,11 @@ def _pad_to_square(img: Image.Image, fill: int = 114) -> Image.Image:
     if w == h:
         return img
     max_side = max(w, h)
+    if max_side > MAX_LETTERBOX_SIDE:   # the padded square would exhaust memory
+        scale = MAX_LETTERBOX_SIDE / max_side
+        w, h = max(1, round(w * scale)), max(1, round(h * scale))
+        img = img.resize((w, h), Image.Resampling.BILINEAR)
+        max_side = max(w, h)
     pad_l = (max_side - w) // 2
     pad_t = (max_side - h) // 2
     pad_r = max_side - w - pad_l
@@ -468,6 +494,7 @@ def get_transform(model_name: str):
         ])
     else:
         return T.Compose([
+            T.Lambda(_limit_aspect_ratio),        # no-op unless longer than 4:1
             T.Resize(256, antialias=True),        # resize shorter edge → 256, keep aspect ratio
             T.CenterCrop(224),                    # standard ImageNet center crop
             T.ToTensor(),

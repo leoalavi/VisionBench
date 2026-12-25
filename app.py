@@ -32,12 +32,17 @@ from benchmark_data import (
 )
 from model_utils import (
     CLASS_NAMES,
+    MAX_IMAGE_PIXELS,
     load_model_by_name,
     predict,
     select_device,
 )
 from visionbench.demo import build_tab as build_visionbench_tab
 from visionbench.inference import VisionService
+
+# Gradio decodes uploads before any handler runs, so the limit has to be set in
+# Pillow. Pillow warns above this value and refuses the image above twice this value.
+Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS // 2
 
 # ── Logging ──────────────────────────────────────────────────────────────────
 
@@ -480,4 +485,4 @@ with gr.Blocks(title="CIFAR-10 — Leo Alavi", css=_CSS) as demo:
 # Calling demo.launch() here also allows `python app.py` to work locally.
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(max_file_size="30mb")

@@ -157,6 +157,23 @@ SigLIP 2 is not an OCR system and should not be used to read documents.
 3. Add a config, run it, then run `measure` and update the tables with `report`.
    Tests fail if the documented tables differ from the result files.
 
+## Limits on uploaded images
+
+Both demo tabs accept images from anyone, so the work per image is bounded.
+
+| Limit | Value | Applies to |
+|:--|:--|:--|
+| Upload size | 30 MB | Both tabs |
+| Decoded pixels | 64 million, refused before decoding | Both tabs |
+| Aspect ratio | Ends trimmed beyond 4:1 before resizing | Original MobileNetV2 and ResNet-18 |
+| Letterbox side | 8,000 px | Original Custom CNN |
+| Crop | Central square, before resizing | VisionBench models |
+| Heatmap side | 1,024 px | VisionBench explanations |
+
+Ordinary photos are below the limits on the original models, so their
+preprocessing is unchanged. The pixel and upload limits are set in `app.py`. Code
+that calls `VisionService` directly must set its own.
+
 ## Troubleshooting
 
 **`bad err=11 in Xbyak::Error`, then "Python quit unexpectedly" on macOS.**

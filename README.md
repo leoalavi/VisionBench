@@ -7,7 +7,7 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.6+-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
 ![Gradio](https://img.shields.io/badge/Gradio-5.29+-F97316?style=for-the-badge&logo=gradio&logoColor=white)
 ![Hugging Face](https://img.shields.io/badge/🤗_Hugging_Face-Spaces-FFD21E?style=for-the-badge)
-![Tests](https://img.shields.io/badge/158_Tests_Passing-Pytest-6E9F18?style=for-the-badge)
+![Tests](https://img.shields.io/badge/173_Tests_Passing-Pytest-6E9F18?style=for-the-badge)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?style=for-the-badge&logo=jupyter&logoColor=white)
 
 </div>
@@ -57,7 +57,7 @@ This isn't just a training script — it's an end-to-end applied ML workflow:
 - **Evaluation beyond top-1 accuracy** — confusion-pair analysis, per-class breakdowns, and confidence calibration on the full 10,000-image test set.
 - **Interpretability** — Grad-CAM visualisations (CLI + notebook) showing *where* each model is looking when it makes a prediction.
 - **Deployment** — a working Gradio app on Hugging Face Spaces that loads weights from the Hub at runtime, with a custom domain in front of it.
-- **Engineering hygiene** — a 158-test Pytest suite, a single source-of-truth benchmark module (`benchmark_data.py`), and CLI tooling for reproducible inference.
+- **Engineering hygiene** — a 173-test Pytest suite, a single source-of-truth benchmark module (`benchmark_data.py`), and CLI tooling for reproducible inference.
 
 <br/>
 
@@ -337,7 +337,7 @@ scripts/                           Retraining & measurement scripts
   retrain_resnet18_fast.py         Cached-features linear probe (fast retraining)
   measure_model.py
 
-tests/                             Pytest unit & integration tests (158 tests)
+tests/                             Pytest unit & integration tests (173 tests)
   conftest.py  test_models.py  test_inference.py  test_preprocessing.py
   test_gradcam.py  test_benchmark_data.py  test_checkpoint_remap.py  test_device.py
   test_visionbench_core.py  test_visionbench_inference.py  test_visionbench_demo.py
@@ -423,7 +423,7 @@ python gradcam.py --model both --image-index 0 42 100 --save results/gradcam/
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q     # 158 tests
+pytest -q     # 173 tests
 ```
 
 <br/>
