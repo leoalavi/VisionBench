@@ -54,6 +54,7 @@ import matplotlib.cm as cm
 # Device selection is centralised in model_utils so every surface
 # (CLI, Gradio demo, Grad-CAM, retrain script) uses identical logic.
 from model_utils import (  # noqa: E402
+    load_model_by_name,
     pretty_model_name,
     select_device as _select_device,
 )
@@ -77,72 +78,7 @@ IMAGENET_STD = (0.229, 0.224, 0.225)
 
 
 # ============================================================================
-#  Model Definitions
-# ============================================================================
-# Architecture definitions must exactly match those used during training.
-# See predict.py for detailed architectural documentation.
-# ============================================================================
-
-class CustomCNN(nn.Module):
-    """4-block CNN matching the notebook architecture. See predict.py for details."""
-
-    def __init__(self, num_classes: int = 10):
-        super().__init__()
-        self.features = nn.Sequential(
-            # Block 1 — Low-level features (edges, colour gradients)
-            nn.Conv2d(3, 64, 3, padding=1), nn.BatchNorm2d(64), nn.ReLU(inplace=True),
-            nn.Conv2d(64, 64, 3, padding=1), nn.BatchNorm2d(64), nn.ReLU(inplace=True),
-            nn.MaxPool2d(2, 2), nn.Dropout2d(0.25),
-            # Block 2 — Mid-level features (textures, patterns)
-            nn.Conv2d(64, 128, 3, padding=1), nn.BatchNorm2d(128), nn.ReLU(inplace=True),
-            nn.Conv2d(128, 128, 3, padding=1), nn.BatchNorm2d(128), nn.ReLU(inplace=True),
-            nn.MaxPool2d(2, 2), nn.Dropout2d(0.25),
-            # Block 3 — High-level features (object parts)
-            nn.Conv2d(128, 256, 3, padding=1), nn.BatchNorm2d(256), nn.ReLU(inplace=True),
-            nn.Conv2d(256, 256, 3, padding=1), nn.BatchNorm2d(256), nn.ReLU(inplace=True),
-            nn.MaxPool2d(2, 2), nn.Dropout2d(0.25),
-            # Block 4 — Semantic features (whole-object representations)
-            nn.Conv2d(256, 512, 3, padding=1), nn.BatchNorm2d(512), nn.ReLU(inplace=True),
-            nn.AdaptiveAvgPool2d(1),
-        )
-        self.classifier = nn.Sequential(
-            nn.Dropout(0.5),
-            nn.Linear(512, 256), nn.ReLU(inplace=True),
-            nn.Dropout(0.5),
-            nn.Linear(256, num_classes),
-        )
-
-    def forward(self, x):
-        x = self.features(x)
-        x = x.view(x.size(0), -1)
-        return self.classifier(x)
-
-
-def build_mobilenetv2(num_classes: int = 10) -> nn.Module:
-    """Build MobileNetV2 with frozen backbone. See predict.py for details."""
-    from torchvision.models import mobilenet_v2, MobileNet_V2_Weights
-    model = mobilenet_v2(weights=MobileNet_V2_Weights.IMAGENET1K_V1)
-    for param in model.parameters():
-        param.requires_grad = False
-    model.classifier = nn.Sequential(
-        nn.Dropout(0.2),
-        nn.Linear(model.last_channel, num_classes),
-    )
-    return model
-
-
-# ============================================================================
-#  Grad-CAM Implementation
-# ============================================================================
-# This is the core of the script — a reusable Grad-CAM class that can be
-# attached to any convolutional layer in any PyTorch model.
-#
-# Key concept: PyTorch hooks
-#   - A forward hook captures the feature map activations at a target layer
-#     during the forward pass (without modifying the computation graph).
-#   - A backward hook captures the gradients flowing back through that layer
-#     during backpropagation.
-#   These two captured tensors are combined to produce the Grad-CAM heatmap.
+#  Grad-CAM
 # ============================================================================
 
 class GradCAM:
@@ -433,66 +369,15 @@ def visualize_gradcam_grid(
 # Device selection is re-exported from model_utils at the top of this file.
 
 
-def _remap_legacy_keys(state_dict: dict) -> dict:
-    """
-    Remap state dict keys from legacy conv_block format to features.* format.
-
-    See predict.py for full documentation on the key-mapping logic.
-    """
-    if any(k.startswith("features.") for k in state_dict):
-        return state_dict
-    if not any(k.startswith("conv_block") for k in state_dict):
-        return state_dict
-
-    block_offsets = {"conv_block1": 0, "conv_block2": 8, "conv_block3": 16, "conv_block4": 24}
-    remapped = {}
-    for key, value in state_dict.items():
-        new_key = key
-        for block_name, offset in block_offsets.items():
-            if key.startswith(block_name + "."):
-                suffix = key[len(block_name) + 1:]
-                layer_idx = int(suffix.split(".")[0])
-                rest = ".".join(suffix.split(".")[1:])
-                new_key = f"features.{offset + layer_idx}.{rest}"
-                break
-        remapped[new_key] = value
-    return remapped
+# CLI name -> model_utils.MODEL_REGISTRY key
+_MODEL_MAP = {"custom_cnn": "Custom CNN", "mobilenet": "MobileNetV2"}
 
 
-def _load_model(name: str, device: torch.device):
-    """Load a saved model from the standard checkpoint paths."""
-    search_dirs = ["checkpoints", "models", "."]
-    if name == "custom_cnn":
-        model = CustomCNN(num_classes=10)
-        candidates = [
-            "custom_cnn_best.pth", "custom_cnn_final.pth",
-            "custom_cnn_model.pth", "custom_cnn.pth",
-            "custom_cnn_best_cpufast.pth",
-        ]
-    elif name == "mobilenet":
-        model = build_mobilenetv2(num_classes=10)
-        candidates = [
-            "mobilenetv2_best.pth", "mobilenetv2_final.pth",
-            "mobilenet_model.pth", "mobilenet.pth",
-        ]
-    else:
-        raise ValueError(f"Unknown model: {name}")
-
-    for d in search_dirs:
-        for c in candidates:
-            p = os.path.join(d, c)
-            if os.path.isfile(p):
-                state = torch.load(p, map_location=device, weights_only=True)
-                if name == "custom_cnn":
-                    state = _remap_legacy_keys(state)
-                try:
-                    model.load_state_dict(state)
-                except RuntimeError:
-                    continue
-                model.to(device).eval()
-                print(f"Loaded {name} from {p}")
-                return model
-    raise FileNotFoundError(f"No checkpoint found for {name}")
+def _load_model(name: str, device: torch.device) -> nn.Module:
+    """Load a model from a local checkpoint, or download it from the Hugging Face Hub."""
+    model = load_model_by_name(_MODEL_MAP[name], device)
+    print(f"Loaded {name}")
+    return model
 
 
 def _get_target_layer(model, name: str):
@@ -506,7 +391,7 @@ def _get_target_layer(model, name: str):
         spatial structure — making it ideal for Grad-CAM.
 
     For Custom CNN:
-        Block 3's last Conv2d (features[22], the 256->256 conv) which
+        Block 3's last Conv2d (features[19], the 256->256 conv) which
         outputs an 8x8 feature map — a good balance between spatial
         resolution and semantic richness. Block 4's Conv2d only produces
         a 4x4 map (just 16 positions), which yields overly coarse heatmaps.

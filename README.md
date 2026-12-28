@@ -103,7 +103,7 @@ This isn't just a training script — it's an end-to-end applied ML workflow:
 ║  ⚡  INT8 dynamic quantisation experiments (notebook only)                    ║
 ║  📊  Confusion matrices, training curves, and efficiency benchmarks          ║
 ║  🖥️  Gradio demo on HF Spaces · weights served from HF Hub at runtime        ║
-║  🛠️  CLI inference for single image, batch, and full test-set evaluation     ║
+║  🛠️  CLI inference for single image, folder, and random test samples         ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 ```
 
@@ -165,7 +165,7 @@ These are the results of the original study.
 |:-------|:----------:|:-----------:|:---------:|:------:|
 | **Test Accuracy** | 48.40% | 86.91% | **87.48%** | 🏆 ResNet-18 |
 | **Trainable Params** | 2,462,282 | 12,810 | **5,130** | 🏆 ResNet-18 |
-| **Model Size** | 9.42 MB | **8.76 MB** | 44.80 MB | 🏆 MobileNetV2 |
+| **Model Size** | 9.42 MiB | **8.76 MiB** | 42.73 MiB | 🏆 MobileNetV2 |
 | **CPU Latency (batch 1)** | **1.38 ms** | 17.22 ms | 9.80 ms | 🏆 Custom CNN |
 | **Throughput** | **~724 FPS** | ~58 FPS | ~102 FPS | 🏆 Custom CNN |
 
@@ -178,17 +178,16 @@ These are the results of the original study.
 ### Training Progression — Convergence Comparison
 
 ```text
-Epoch   Custom CNN (Val Acc)     MobileNetV2 (Val Acc)     ResNet-18 (Val Acc)
-─────   ────────────────────     ─────────────────────     ───────────────────
-  1          21.0%                    85.88%                    84.21%
-  2          27.8%                    86.80%                    85.64%
-  3          32.4%                    86.91%                    86.27%
-  …            …                        …                          …
- 15          48.40%                   86.91%                    87.16%
- 30           —                        —                        87.48%
+Epoch        MobileNetV2 (Test Acc)    ResNet-18 (Test Acc)
+──────────   ──────────────────────    ────────────────────
+  1                 85.88%                    84.21%
+  2                 86.80%                    85.64%
+  3                 86.91% (final)            86.27%
+ 15                   —                       87.16%
+ 23 (best)            —                       87.48%
 ```
 
-Both transfer-learning models reach strong accuracy within 1–3 epochs because their frozen backbones already encode powerful ImageNet features. The Custom CNN is still improving across the full 15-epoch budget — highlighting the data efficiency of pretrained representations.
+Both transfer-learning models reach strong accuracy within 1–3 epochs because their frozen backbones already encode powerful ImageNet features. These runs were scored on the test set after every epoch. The Custom CNN's per-epoch history was not preserved, so only its final 48.40% is reported.
 
 <br/>
 
@@ -207,7 +206,7 @@ Both transfer-learning models reach strong accuracy within 1–3 epochs because 
 | **Original Models** | torchvision (MobileNetV2, ResNet-18) + Custom CNN — CLI + notebook |
 | **Notebook-only Models** | EfficientNet-B0, ViT (Small, custom implementation) — explored in notebook, not deployed |
 | **Dataset** | CIFAR-10 — 60K images, 10 classes |
-| **Evaluation** | scikit-learn (classification reports, confusion matrices) |
+| **Evaluation** | NumPy metrics for the modern benchmark · scikit-learn confusion matrices (notebook) |
 | **Visualization** | Matplotlib (deployed) · Seaborn (notebook) |
 | **Interpretability** | Attention rollout, token Grad-CAM and Grad-CAM (live demo) · Grad-CAM with PyTorch hooks for the original models (CLI + notebook) |
 | **Demo App** | Gradio ≥5.29 on Hugging Face Spaces |
@@ -225,8 +224,9 @@ Both transfer-learning models reach strong accuracy within 1–3 epochs because 
 | Progressive unfreezing (MobileNetV2) | 🧪 Experiment (notebook, Section 6) |
 | AMP (mixed precision) support | 📓 Notebook-only |
 | Grad-CAM for the original models | 🛠️ CLI + notebook (`gradcam.py`) |
-| INT8 dynamic quantisation | 🧪 Experiment (notebook, Section 12) |
-| CLI single-image / batch / full test-set inference | 🛠️ CLI (`predict.py`) |
+| INT8 dynamic quantisation | 🧪 Code only (notebook, Section 12) — no results recorded |
+| CLI inference: single image, folder, random test samples | 🛠️ CLI (`predict.py`) |
+| Full test-set evaluation of the original models | 🛠️ CLI (`scripts/measure_model.py`) |
 | Modern backbones: classification, zero-shot labels, explanations | ✅ Deployed (live demo + CLI) |
 | Modern backbones: embeddings, image-text similarity | 🛠️ Python API (`VisionService`) |
 | Hugging Face Hub runtime weight loading | ✅ Live demo + CLI |
@@ -237,12 +237,12 @@ Both transfer-learning models reach strong accuracy within 1–3 epochs because 
 Optimiser      : Adam
 Learning Rate  : 0.001  (with Cosine Annealing decay)
 Weight Decay   : 1e-4
-Batch Size     : 128
-Epochs         : 15  (ResNet-18 linear probe: 30)
+Batch Size     : 128 (ResNet-18: 256)
+Epochs         : Custom CNN 15, MobileNetV2 3, ResNet-18 30
 Loss Function  : CrossEntropyLoss
 Training Set   : 50,000 images
 Test Set       : 10,000 images
-Augmentation   : RandomCrop(32,4), HFlip, CutOut(16), MixUp, CutMix
+Augmentation   : Notebook pipeline only; the published MobileNetV2 and ResNet-18 heads used none
 Random Seed    : 42
 ```
 
@@ -399,11 +399,12 @@ source .venv/bin/activate      # macOS / Linux
 pip install -r requirements.txt
 ```
 
-Already have an environment for this project? Follow [docs/UPGRADING.md](docs/UPGRADING.md) instead of upgrading in place.
+Already have an environment for this project? Follow [docs/UPGRADING.md](docs/UPGRADING.md), which also covers running the demo offline.
 
 ### Run the Notebook
 
 ```bash
+pip install notebook scikit-learn
 jupyter notebook visionbench.ipynb
 # CIFAR-10 dataset downloads automatically on first run via torchvision
 ```
@@ -456,7 +457,7 @@ pytest -q     # 177 tests
 | VisionBench protocol, recommendation & integration | [docs/VISIONBENCH.md](./docs/VISIONBENCH.md) |
 | VisionBench results | [results/visionbench/SUMMARY.md](./results/visionbench/SUMMARY.md) |
 | Pretrained model licences | [docs/MODEL_LICENSES.md](./docs/MODEL_LICENSES.md) |
-| Environment upgrade & deployment notes | [docs/UPGRADING.md](./docs/UPGRADING.md) |
+| Maintenance: project status, upgrades, deployment, account migration | [docs/UPGRADING.md](./docs/UPGRADING.md) |
 | Training metadata & retrain history | [results/training_metadata.json](./results/training_metadata.json) |
 | ResNet-18 training history | [results/resnet18_training_history.json](./results/resnet18_training_history.json) |
 | Main notebook | [visionbench.ipynb](./visionbench.ipynb) |
@@ -470,6 +471,8 @@ pytest -q     # 177 tests
 <br/>
 
 ## ⚠️ Limitations
+
+> **Status: complete, maintenance only from 2027.** See the [2026 closure notes](docs/UPGRADING.md#project-status-december-2026).
 
 - **CIFAR-10 is low-resolution (32×32) and dataset-specific.** Results here don't generalise to arbitrary real-world computer vision tasks, higher-resolution imagery, or open-set classification.
 - **Latency and throughput are hardware-dependent.** All CPU timings were measured on Apple Silicon (M-series); numbers will differ on other CPUs/GPUs and should be read as project benchmarks, not universal figures.

@@ -95,7 +95,7 @@ def build_demo_tab(service: VisionService, examples: list[str]) -> None:
             chosen = gr.CheckboxGroup(names, value=names, label="Models")
             compare_btn = gr.Button("Classify", variant="primary")
             table = gr.Dataframe(headers=HEADERS, interactive=False, wrap=True,
-                                 column_widths=["20%", "17%", "20%", "12%", "19%", "12%"])
+                                 column_widths=[150, 120, 110, 80, 150, 90])
     compare_btn.click(lambda i, s: compare(service, i, s), [image, chosen], table,
                       api_name="classify")
 

@@ -62,7 +62,7 @@
     "ViT-Small": {
       "strategy": "Minimal ViT trained from scratch",
       "test_accuracy": 62.30,
-      "trainable_params": 4756746,
+      "trainable_params": 3195146,
       "checkpoint": "checkpoints/vit_small_best.pth",
       "verified": false,
       "note": "Reported from the original notebook study; checkpoint not committed due to size."

@@ -77,9 +77,15 @@ def main(argv: list[str] | None = None) -> None:
         from .report import build_summary
         print(build_summary())
     else:
+        from PIL import Image
+
         from .inference import LicenseError
 
-        service, image = _service(args), _image(args.image)
+        try:
+            image = _image(args.image)
+        except (OSError, Image.DecompressionBombError) as exc:
+            raise SystemExit(f"Cannot read {args.image}: {exc}") from exc
+        service = _service(args)
         try:
             if args.command == "classify" and args.labels:
                 result = service.classify_zero_shot(image, args.labels)
@@ -91,6 +97,8 @@ def main(argv: list[str] | None = None) -> None:
                 result = service.embed(image, args.model)
         except LicenseError as exc:
             raise SystemExit(f"{exc}\nTo opt in here, put --allow-noncommercial before the command.") from exc
+        except (KeyError, ValueError) as exc:   # unknown model or unsupported method
+            raise SystemExit(exc.args[0]) from exc
         print(json.dumps(result.to_dict(), indent=2))
 
 

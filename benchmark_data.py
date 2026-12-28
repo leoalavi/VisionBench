@@ -137,8 +137,8 @@ BENCHMARK_METRICS: dict[str, ModelMetrics] = {
     "ViT-Small": {
         "display_name": "ViT-Small",
         "test_accuracy": 62.30,
-        "trainable_params": 4_756_746,
-        "total_params": 4_756_746,
+        "trainable_params": 3_195_146,
+        "total_params": 3_195_146,
         "size_mb": 12.21,
         "latency_ms": 3.45,
         "fps": 290,
@@ -153,9 +153,9 @@ BENCHMARK_METRICS: dict[str, ModelMetrics] = {
 
 # ── Convergence data ───────────────────────────────────────────────────────
 #
-# Per-epoch validation accuracies from the canonical training run. Used to
-# plot the "convergence comparison" line chart on the Models tab. Epochs are
-# 1-indexed. A missing model key means no convergence chart is drawn.
+# Per-epoch accuracies on the test set, padded or cut to 15 epochs for the
+# "convergence comparison" chart of the original demo. Not measured in full:
+# see the note on each model. The measured histories are in results/.
 
 CONVERGENCE_HISTORY: dict[str, list[float]] = {
     # Custom CNN: illustrative 15-epoch trajectory, scaled so the final value
@@ -164,10 +164,9 @@ CONVERGENCE_HISTORY: dict[str, list[float]] = {
     # shape is smoothed but the endpoint is canonical.)
     "Custom CNN": [21.0, 27.8, 32.4, 36.1, 38.9, 40.9, 42.5, 43.7,
                    44.6, 45.5, 46.2, 46.8, 47.4, 47.9, 48.40],
-    # MobileNetV2: real measurements from the 2026-04-10 retraining run
-    # (Adam lr=1e-3, frozen backbone, BN locked in eval mode). The model
-    # converges in just a few epochs because the backbone is frozen —
-    # subsequent epochs only marginally refine the linear head.
+    # MobileNetV2: the first three values are measured in the 2026-04-10 retraining run,
+    # which had three epochs. The rest repeat the final value to fill the chart.
+    # (Adam lr=1e-3, frozen backbone, BN locked in eval mode).
     "MobileNetV2": [85.88, 86.80, 86.91, 86.91, 86.91, 86.91, 86.91, 86.91,
                     86.91, 86.91, 86.91, 86.91, 86.91, 86.91, 86.91],
     # ResNet-18: real measurements from the 2026-04-18 retraining run

@@ -107,7 +107,7 @@ force CPU execution.
 | SigLIP 2 | Grad-CAM on patch tokens | Attention pooling passes gradients to the patch tokens. |
 | DINOv2 | Gradient-weighted attention rollout | The classifier reads only the CLS token, so final patch tokens get no gradient. |
 
-Heatmaps show sensitivity, not reasoning. The original `gradcam.py` is unchanged.
+Heatmaps show sensitivity, not reasoning. The original models use `gradcam.py`.
 
 ## Using VisionBench from another application
 

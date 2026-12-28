@@ -186,7 +186,24 @@ def test_commercial_service_refuses_non_commercial_weights(service, dummy_pil_im
     assert service.embed(dummy_pil_image, "convnextv2-tiny").dim == 768
 
 
-def test_invalid_requests_are_rejected(service, dummy_pil_image) -> None:
+def _assert_cli_exits(main, *args) -> None:
+    with pytest.raises(SystemExit) as stop:
+        main(*args)
+    assert stop.value.code not in (0, None)
+
+
+def test_invalid_requests_are_rejected(service, dummy_pil_image, tmp_path, monkeypatch) -> None:
+    import predict
+    from visionbench.__main__ import main
+
+    broken = tmp_path / "broken.png"
+    broken.write_bytes(b"not an image")
+    _assert_cli_exits(main, ["classify", str(broken)])
+    _assert_cli_exits(main, ["classify", "examples/cat.png", "--model", "unknown"])
+    for bad in (["--image", str(broken), "--top-k", "11"], ["--image", "missing.png"], ["--test-samples", "0"]):
+        monkeypatch.setattr("sys.argv", ["predict.py", *bad])
+        _assert_cli_exits(predict.main)
+
     with pytest.raises(ValueError, match="does not support"):
         service.classify(dummy_pil_image, "dinov2-small", "zero_shot")
     with pytest.raises(ValueError, match="must not be empty"):

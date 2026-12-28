@@ -42,7 +42,6 @@ import matplotlib.pyplot as plt
 # exclusively responsible for CLI argument handling and visualisation.
 from model_utils import (
     CLASS_NAMES,
-    get_transform,
     load_model_by_name,
     predict,
     pretty_model_name,
@@ -169,6 +168,14 @@ def main() -> None:
                         help="Random seed for --test-samples mode (default: 42)")
 
     args = parser.parse_args()
+    if not 1 <= args.top_k <= len(CLASS_NAMES):
+        parser.error(f"--top-k must be between 1 and {len(CLASS_NAMES)}")
+    if args.test_samples is not None and not 1 <= args.test_samples <= 10_000:
+        parser.error("--test-samples must be between 1 and 10000")
+    if args.image and not os.path.isfile(args.image):
+        parser.error(f"--image: no such file: {args.image}")
+    if args.image_dir and not os.path.isdir(args.image_dir):
+        parser.error(f"--image-dir: no such directory: {args.image_dir}")
     device = select_device()
 
     # ── Load requested models ─────────────────────────────────────
@@ -192,17 +199,23 @@ def main() -> None:
     labels: list[str] | None = None
 
     if args.image:
-        images.append(Image.open(args.image).convert("RGB"))
+        try:
+            images.append(Image.open(args.image).convert("RGB"))
+        except (OSError, Image.DecompressionBombError) as exc:
+            sys.exit(f"Cannot read {args.image}: {exc}")
 
     elif args.image_dir:
         exts = {".png", ".jpg", ".jpeg", ".bmp", ".tiff"}
         for fname in sorted(os.listdir(args.image_dir)):
             if os.path.splitext(fname)[1].lower() in exts:
-                images.append(
-                    Image.open(os.path.join(args.image_dir, fname)).convert("RGB")
-                )
+                try:
+                    images.append(
+                        Image.open(os.path.join(args.image_dir, fname)).convert("RGB")
+                    )
+                except (OSError, Image.DecompressionBombError) as exc:
+                    print(f"⚠  Skipping {fname}: {exc}", file=sys.stderr)
         if not images:
-            print(f"No images found in {args.image_dir}", file=sys.stderr)
+            print(f"No readable images found in {args.image_dir}", file=sys.stderr)
             sys.exit(1)
 
     elif args.test_samples:
