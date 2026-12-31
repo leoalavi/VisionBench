@@ -210,7 +210,7 @@ Both transfer-learning models reach strong accuracy within 1–3 epochs because 
 | **Visualization** | Matplotlib (deployed) · Seaborn (notebook) |
 | **Interpretability** | Attention rollout, token Grad-CAM and Grad-CAM (live demo) · Grad-CAM with PyTorch hooks for the original models (CLI + notebook) |
 | **Demo App** | Gradio ≥5.29 on Hugging Face Spaces |
-| **Original Model Weights** | [Hugging Face Hub](https://huggingface.co/mrpouyaalavi/cifar10-models) |
+| **Original Model Weights** | [Hugging Face Hub](https://huggingface.co/leoalavi/cifar10-models) |
 | **Hardware** | Auto-detected: CUDA / Apple Silicon MPS / CPU |
 
 ### Feature Status
@@ -370,7 +370,7 @@ runtime.txt                        Python version pin
 pytest.ini                         Pytest configuration
 ```
 
-> `data/` (CIFAR-10 raw files) and `checkpoints/` (local `.pth` files) are git-ignored — the dataset auto-downloads via torchvision on first run, and the original models' weights are hosted on [Hugging Face Hub](https://huggingface.co/mrpouyaalavi/cifar10-models) and downloaded automatically at runtime. The only weights kept in this repo are the small VisionBench linear-probe heads in `visionbench/heads/` (under 100 KB in total).
+> `data/` (CIFAR-10 raw files) and `checkpoints/` (local `.pth` files) are git-ignored — the dataset auto-downloads via torchvision on first run, and the original models' weights are hosted on [Hugging Face Hub](https://huggingface.co/leoalavi/cifar10-models) and downloaded automatically at runtime. The only weights kept in this repo are the small VisionBench linear-probe heads in `visionbench/heads/` (under 100 KB in total).
 
 <br/>
 
@@ -462,7 +462,7 @@ pytest -q     # 177 tests
 | ResNet-18 training history | [results/resnet18_training_history.json](./results/resnet18_training_history.json) |
 | Main notebook | [visionbench.ipynb](./visionbench.ipynb) |
 | Live demo | [Hugging Face Spaces](https://visionbench.leoalavi.dev) |
-| Model weights | [Hugging Face Hub](https://huggingface.co/mrpouyaalavi/cifar10-models) |
+| Model weights | [Hugging Face Hub](https://huggingface.co/leoalavi/cifar10-models) |
 
 <br/>
 

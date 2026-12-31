@@ -274,10 +274,10 @@ MN_CANDIDATES = [
 # Space repo lightweight (code only, no binaries).  On first boot, weights
 # are downloaded from the Hub and cached.  Subsequent boots use the cache.
 #
-# Repository: mrpouyaalavi/cifar10-models
+# Repository: leoalavi/cifar10-models
 # Files:      custom_cnn_best.pth, mobilenetv2_best.pth, resnet-18_best.pth
 
-HF_MODEL_REPO = "mrpouyaalavi/cifar10-models"
+HF_MODEL_REPO = "leoalavi/cifar10-models"
 
 # Maps each checkpoint filename to its filename in the HF model repo.
 HF_CHECKPOINT_FILES: dict[str, str] = {

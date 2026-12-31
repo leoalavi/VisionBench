@@ -61,27 +61,26 @@ HF_HUB_CACHE="$PWD/data/hf-cache" HF_HUB_OFFLINE=1 python app.py
 
 ## Hugging Face username change (`mrpouyaalavi` to `leoalavi`)
 
-Requested from Hugging Face support in December 2026. **Change nothing until they confirm it.**
-Never delete, duplicate or recreate the Space: its free hosting predates the paid-plan rule.
+Confirmed by Hugging Face support in December 2026. The Space and the model repository are now
+`leoalavi/VisionBench` and `leoalavi/cifar10-models`. Never delete, duplicate or recreate the
+Space: its free hosting predates the paid-plan rule.
 
-Hugging Face documents redirects for renamed repositories. That does **not** cover the direct
-`hf.space` address: since the Space was renamed, the old one returns 404. Expect both
-custom domains to fail until steps 2 and 3 are done.
+Hugging Face redirects the old repository names. That does **not** cover the direct `hf.space`
+address, which is now `https://leoalavi-visionbench.hf.space`. Both custom domains fail until
+their targets are changed.
 
-1. Find the new direct address in the Space's *Embed this Space* menu. It should be
-   `https://leoalavi-visionbench.hf.space`. Check that the Space is running on `cpu-basic`.
-2. `visionbench.leoalavi.dev`: change `DEMO` in [`deploy/domain/worker.js`](../deploy/domain/worker.js)
-   and run `npx wrangler deploy` in that folder.
-3. `cifar10.leoalavi.dev`: change the target of its redirect rule in the Cloudflare dashboard.
-4. Check that `leoalavi/cifar10-models` opens, then change `HF_MODEL_REPO` in `model_utils.py`.
-5. Update the links and comments: `README.md` (three), `benchmark_data.py`, `model_utils.py`
-   and this file. Find them with `git grep -n mrpouyaalavi`. Leave `results/` unchanged, because
-   it records where the files were at the time.
-6. Update the local remote: `git remote set-url hf https://huggingface.co/spaces/leoalavi/VisionBench`.
+The code and documentation use the new names. `results/` keeps the old one, because it records
+where the files were at the time. The steps outside this repository are:
+
+1. `visionbench.leoalavi.dev`: deploy [`deploy/domain/worker.js`](../deploy/domain/worker.js)
+   with `npx wrangler deploy` in that folder.
+2. `cifar10.leoalavi.dev`: change the target of its redirect rule in the Cloudflare dashboard.
+3. On each computer, update the local remote if there is one:
+   `git remote set-url hf https://huggingface.co/spaces/leoalavi/VisionBench`.
    Sign in again with `hf auth login` if the saved token stops working.
-7. Run the tests, then `python predict.py --image examples/cat.png` with an empty `HF_HUB_CACHE`
-   to prove the weights still download.
-8. Commit, push, and deploy with `--space leoalavi/VisionBench`. Then open both domains.
+4. Run `python predict.py --image examples/cat.png` with an empty `HF_HUB_CACHE` to prove the
+   weights still download.
+5. Deploy with `--space leoalavi/VisionBench`. Then open both domains.
 
 The portfolio and GitHub profile use the custom domains, so they need no change.
 
@@ -125,7 +124,7 @@ To go back, run `.venv/bin/python -m pip install -r .venv/before-upgrade.txt`.
 
 ## Deploying the Hugging Face Space
 
-The live demo is the Space `mrpouyaalavi/VisionBench`. It has its own
+The live demo is the Space `leoalavi/VisionBench`. It has its own
 Git history and does not change when you push to GitHub. Its settings and pinned
 requirements are in [`deploy/space`](../deploy/space).
 
@@ -143,7 +142,7 @@ requirements are in [`deploy/space`](../deploy/space).
 3. Deploy to the live Space:
 
    ```bash
-   python deploy/space/deploy.py --space mrpouyaalavi/VisionBench
+   python deploy/space/deploy.py --space leoalavi/VisionBench
    ```
 
 4. Wait for the build, then open every tab and run each action once.
@@ -155,7 +154,7 @@ dependency and upload limits fixed. Do not roll back to an older revision than t
 because it no longer builds.
 
 ```bash
-python deploy/space/deploy.py --space mrpouyaalavi/VisionBench --rollback original-models
+python deploy/space/deploy.py --space leoalavi/VisionBench --rollback original-models
 ```
 
 - With every model loaded, the app peaked at 2.4 GB of memory in a container on CPU.
@@ -163,7 +162,7 @@ python deploy/space/deploy.py --space mrpouyaalavi/VisionBench --rollback origin
 - Do not delete or recreate the Space: its free hosting predates the paid-plan rule.
 - Renaming the Space changes its `hf.space` address, and the old address stops working.
   Both custom domains then need their redirect target updated.
-- Do not rename `mrpouyaalavi/cifar10-models`. `predict.py` and `gradcam.py` download their weights from there.
+- Do not rename `leoalavi/cifar10-models`. `predict.py` and `gradcam.py` download their weights from there.
 
 ## Custom domains
 
