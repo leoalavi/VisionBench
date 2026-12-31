@@ -52,7 +52,7 @@ class ModelMetrics(TypedDict):
 #
 # All three deployed models (Custom CNN, MobileNetV2, ResNet-18) have their
 # metrics verified empirically from the actual .pth checkpoints.
-# Their weights are hosted on the HF Hub (mrpouyaalavi/cifar10-models) and
+# Their weights are hosted on the HF Hub (leoalavi/cifar10-models) and
 # downloaded at runtime — no binaries are committed to the code repo.
 #
 # EfficientNet-B0 and ViT-Small were trained as part of the broader
@@ -106,7 +106,7 @@ BENCHMARK_METRICS: dict[str, ModelMetrics] = {
         # (linear probe: cached 512-d features + Linear(512,10) head trained
         # for 30 epochs with Adam lr=1e-3, weight_decay=1e-4, batch=256, seed=42).
         # Best test accuracy 87.48% verified on the full 10 000-image CIFAR-10
-        # test set; checkpoint published to mrpouyaalavi/cifar10-models on the
+        # test set; checkpoint published to leoalavi/cifar10-models on the
         # HF Hub. Convergence trace lives in results/resnet18_training_history.json.
         "test_accuracy": 87.48,
         "trainable_params": 5_130,
